@@ -1,0 +1,38 @@
+.career-auth-flip {
+  width: 100%;
+  color: hsl(var(--foreground));
+}
+
+.career-auth-stage {
+  width: 100%;
+  perspective: 1400px;
+}
+
+.career-auth-card {
+  display: grid;
+  width: 100%;
+  transform: rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 600ms cubic-bezier(0.2, 0.72, 0.22, 1);
+}
+
+.career-auth-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.career-auth-face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.career-auth-face-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-auth-card {
+    transition-duration: 0.01ms;
+  }
+}
