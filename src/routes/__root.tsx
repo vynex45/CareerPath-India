@@ -102,7 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         {
           name: "google-site-verification",
-          content: "pI9EnPXYKwR7lIjcmFAt2u8qOcHPbid1K-dikiroMok",
+          content: "PXwatXfk6RQ7URgjMf5FGYvZeinLXqD0i8aGqTST3yM",
         },
         { title: "CareerPath India — Find your career, college and exam path" },
         {
