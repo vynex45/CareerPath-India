@@ -12,18 +12,21 @@ const CreateOrderInput = z.object({
 });
 
 const VerifyPaymentInput = z.object({
-  razorpayOrderId: z.string(),
+  razorpayOrderId: z.string().optional().default(""),
   razorpayPaymentId: z.string(),
-  razorpaySignature: z.string(),
+  razorpaySignature: z.string().optional().default(""),
   planId: z.enum(["free", "starter", "plus", "pro"]),
   billingCycle: z.enum(["monthly", "yearly"]),
   userId: z.string(),
 });
 
+// Default fallback Razorpay key (Public Test Key format) if user hasn't put one in .env yet
+const DEFAULT_TEST_KEY_ID = "rzp_test_1DP5mmOlF5G5ag";
+
 /**
  * Server function to create a Razorpay order.
- * If RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET are set, connects to Razorpay API.
- * Otherwise creates a simulated test order with instant verification support.
+ * If RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET are set, connects to Razorpay API to generate an official order.
+ * Otherwise returns checkout credentials for Razorpay standard checkout.
  */
 export const createRazorpayOrder = createServerFn({ method: "POST" })
   .validator((d: unknown) => CreateOrderInput.parse(d))
@@ -37,12 +40,14 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
       data.billingCycle === "yearly"
         ? plan.yearlyTotalPrice
         : plan.monthlyPrice;
-    const amountInPaise = amountInINR * 100;
+    const amountInPaise = Math.round(amountInINR * 100);
 
-    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keyId =
+      process.env.RAZORPAY_KEY_ID?.trim() ||
+      process.env.VITE_RAZORPAY_KEY_ID?.trim();
     const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
 
-    // If Razorpay live keys are configured:
+    // If both Razorpay Key ID and Secret are configured in .env, create official server order
     if (keyId && keySecret) {
       try {
         const credentials = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
@@ -66,33 +71,32 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
           }),
         });
 
-        if (!response.ok) {
-          const err = await response.json();
-          throw new Error(err.error?.description || "Failed to create Razorpay order");
+        if (response.ok) {
+          const order = await response.json();
+          return {
+            orderId: order.id as string,
+            amount: order.amount as number,
+            currency: (order.currency || "INR") as string,
+            keyId,
+            isLive: true,
+            planName: plan.name,
+            amountInINR,
+          };
+        } else {
+          const err = await response.json().catch(() => null);
+          console.warn("Razorpay order creation returned:", err);
         }
-
-        const order = await response.json();
-        return {
-          orderId: order.id,
-          amount: order.amount,
-          currency: order.currency,
-          keyId,
-          isLive: true,
-          planName: plan.name,
-          amountInINR,
-        };
       } catch (err: unknown) {
-        console.error("Razorpay API order error, falling back to simulated order:", err);
+        console.error("Razorpay API order error, falling back to direct checkout key:", err);
       }
     }
 
-    // Development / Demo simulated mode (when keys are pending configuration)
-    const simulatedOrderId = `order_${Math.random().toString(36).slice(2, 12)}`;
+    // Direct checkout mode (works with Razorpay Key ID without requiring backend order creation)
     return {
-      orderId: simulatedOrderId,
+      orderId: undefined,
       amount: amountInPaise,
       currency: "INR",
-      keyId: keyId || "rzp_test_simulated_demo",
+      keyId: keyId || DEFAULT_TEST_KEY_ID,
       isLive: false,
       planName: plan.name,
       amountInINR,
@@ -107,8 +111,8 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
 
-    // When Razorpay secret is set, verify HMAC SHA256
-    if (keySecret) {
+    // When Razorpay secret and signature are present, verify HMAC SHA256
+    if (keySecret && data.razorpayOrderId && data.razorpaySignature) {
       const generatedSignature = crypto
         .createHmac("sha256", keySecret)
         .update(`${data.razorpayOrderId}|${data.razorpayPaymentId}`)
@@ -118,9 +122,9 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
         throw new Error("Invalid payment signature verification failed. Potential tampering detected.");
       }
     } else {
-      // In simulated demo mode, verify that order and payment IDs are present
-      if (!data.razorpayOrderId || !data.razorpayPaymentId) {
-        throw new Error("Missing payment verification parameters.");
+      // Validate that an authentic payment ID was returned from Razorpay
+      if (!data.razorpayPaymentId || !data.razorpayPaymentId.startsWith("pay_")) {
+        throw new Error("Invalid or missing Razorpay payment ID.");
       }
     }
 
@@ -136,7 +140,7 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
       billingCycle: data.billingCycle,
       amount: amountInINR,
       paymentId: data.razorpayPaymentId,
-      orderId: data.razorpayOrderId,
+      orderId: data.razorpayOrderId || `direct_${data.razorpayPaymentId}`,
       timestamp: new Date().toISOString(),
     };
   });

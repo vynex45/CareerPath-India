@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
 import { PRICING_PLANS } from "@/lib/subscriptions/plans";
 import {
   BillingCycle,
@@ -15,6 +16,7 @@ import {
   createRazorpayOrder,
   verifyRazorpayPayment,
 } from "@/lib/subscriptions/razorpay.server";
+import { openRazorpayModal } from "@/lib/subscriptions/razorpay-client";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +35,8 @@ import {
   Compass,
   GraduationCap,
   Calendar,
+  CreditCard,
+  Smartphone,
 } from "lucide-react";
 import {
   Dialog,
@@ -73,6 +77,7 @@ export function PricingPage() {
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null);
   const [processing, setProcessing] = useState(false);
+  const [profile, setProfile] = useState<{ full_name?: string | null }>({});
 
   const createOrder = useServerFn(createRazorpayOrder);
   const verifyPayment = useServerFn(verifyRazorpayPayment);
@@ -80,6 +85,17 @@ export function PricingPage() {
   useEffect(() => {
     const sub = getSubscription(user?.id);
     setCurrentPlanId(sub.planId);
+
+    if (user?.id) {
+      supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (data) setProfile(data);
+        });
+    }
   }, [user]);
 
   function handleSelectPlan(plan: PricingPlan) {
@@ -122,45 +138,78 @@ export function PricingPage() {
         },
       });
 
-      // 2. Simulated payment / Razorpay verification flow
-      // In live production, this opens Razorpay Checkout SDK modal
-      const fakePaymentId = `pay_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-      const fakeSignature = "simulated_secure_signature_verified";
+      // 2. Launch the official Razorpay Checkout Page/Modal
+      await openRazorpayModal({
+        keyId: order.keyId,
+        orderId: order.orderId,
+        amountInPaise: order.amount,
+        currency: order.currency,
+        planName: selectedPlan.name,
+        billingCycle,
+        userName: profile?.full_name || user.email?.split("@")[0] || "Student",
+        userEmail: user.email || "",
+        onSuccess: async (response) => {
+          // Official Razorpay payment succeeded!
+          // 3. Verify payment on the server before activating the subscription
+          setProcessing(true);
+          try {
+            const verification = await verifyPayment({
+              data: {
+                razorpayOrderId: response.razorpay_order_id || order.orderId || "",
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature || "",
+                planId: selectedPlan.id,
+                billingCycle,
+                userId: user.id,
+              },
+            });
 
-      const verification = await verifyPayment({
-        data: {
-          razorpayOrderId: order.orderId,
-          razorpayPaymentId: fakePaymentId,
-          razorpaySignature: fakeSignature,
-          planId: selectedPlan.id,
-          billingCycle,
-          userId: user.id,
+            if (verification.verified) {
+              // 4. Activate subscription and create tax invoice record
+              const res = upgradeSubscription(user.id, selectedPlan.id, billingCycle, {
+                orderId: verification.orderId,
+                paymentId: verification.paymentId,
+                amount: verification.amount,
+                paymentMethod: "Razorpay Official Gateway (UPI/Card/Netbanking)",
+              });
+
+              setCurrentPlanId(selectedPlan.id);
+              setCheckoutModalOpen(false);
+              toast.success(`Payment verified! Welcome to CareerPath ${selectedPlan.name}!`, {
+                description: `Payment ID: ${verification.paymentId}. Tax invoice ${res.payment.invoiceNumber} has been generated.`,
+              });
+
+              navigate({ to: "/dashboard" });
+            }
+          } catch (verifyErr) {
+            console.error(verifyErr);
+            toast.error(
+              verifyErr instanceof Error
+                ? verifyErr.message
+                : "Payment verification failed. Please contact support if your account was debited."
+            );
+          } finally {
+            setProcessing(false);
+          }
+        },
+        onError: (err: any) => {
+          setProcessing(false);
+          toast.error(
+            `Payment declined: ${err?.description || err?.message || "Transaction could not be completed."}`
+          );
+        },
+        onDismiss: () => {
+          setProcessing(false);
+          toast.info("Razorpay payment window closed. No charges were made.");
         },
       });
-
-      if (verification.verified) {
-        // 3. Update subscription record in local store & trigger toast
-        const res = upgradeSubscription(user.id, selectedPlan.id, billingCycle, {
-          orderId: order.orderId,
-          paymentId: fakePaymentId,
-          amount: verification.amount,
-          paymentMethod: "UPI / Netbanking (Razorpay)",
-        });
-
-        setCurrentPlanId(selectedPlan.id);
-        setCheckoutModalOpen(false);
-        toast.success(`Welcome to CareerPath ${selectedPlan.name}!`, {
-          description: `Your subscription is active. Invoice ${res.payment.invoiceNumber} has been generated.`,
-        });
-
-        navigate({ to: "/dashboard" });
-      }
     } catch (err: unknown) {
       console.error(err);
       toast.error(
-        err instanceof Error ? err.message : "Payment verification failed. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Unable to open official Razorpay checkout. Please check your connection and try again."
       );
-    } finally {
       setProcessing(false);
     }
   }
@@ -606,7 +655,7 @@ export function PricingPage() {
                 Subscribe to {selectedPlan.name} Plan
               </DialogTitle>
               <DialogDescription className="text-xs text-[#70738A] dark:text-muted-foreground">
-                Review your plan selection and proceed with secure payment via Razorpay.
+                First complete payment on the official Razorpay screen, then your subscription and AI features activate automatically.
               </DialogDescription>
             </DialogHeader>
 
@@ -626,7 +675,7 @@ export function PricingPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs font-semibold text-[#70738A] dark:text-muted-foreground mt-2">
-                  <span>AI Assessment Limit:</span>
+                  <span>AI Career Assessments:</span>
                   <span className="text-[#FF8317] font-bold">
                     {selectedPlan.limits.assessmentsPerMonth} / month
                   </span>
@@ -643,15 +692,34 @@ export function PricingPage() {
                   </span>
                 </div>
                 <p className="text-[10px] text-right text-[#70738A] dark:text-muted-foreground mt-1">
-                  Inclusive of all applicable taxes (GST)
+                  Inclusive of 18% GST (Tax Invoice generated after payment)
                 </p>
+              </div>
+
+              {/* Supported Payment Channels */}
+              <div className="rounded-xl border border-border/60 bg-muted/20 p-3 text-[11px] space-y-2">
+                <div className="font-semibold text-foreground flex items-center gap-1.5">
+                  <ShieldCheck className="size-4 text-emerald-600" />
+                  <span>Official Razorpay Payment Gateway</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 text-muted-foreground">
+                  <span className="rounded bg-card px-2 py-0.5 border border-border/60 text-[10px]">
+                    UPI (Google Pay, PhonePe, Paytm, BHIM)
+                  </span>
+                  <span className="rounded bg-card px-2 py-0.5 border border-border/60 text-[10px]">
+                    Debit / Credit Cards (RuPay, Visa, MC)
+                  </span>
+                  <span className="rounded bg-card px-2 py-0.5 border border-border/60 text-[10px]">
+                    Netbanking (50+ Indian Banks)
+                  </span>
+                </div>
               </div>
 
               {/* Security and Consent Notice */}
               <div className="flex items-start gap-2.5 text-[11px] text-[#70738A] dark:text-muted-foreground">
                 <Lock className="size-4 text-emerald-600 mt-0.5 shrink-0" />
                 <span>
-                  Payments are processed via 256-bit encrypted Razorpay gateway. By clicking proceed, you agree to our terms and subscription renewal policy.
+                  PCI-DSS Level 1 compliant 256-bit SSL encrypted checkout. You can cancel your subscription renewal anytime in 1-click from your dashboard.
                 </span>
               </div>
 
@@ -662,7 +730,7 @@ export function PricingPage() {
                   variant="outline"
                   onClick={() => setCheckoutModalOpen(false)}
                   disabled={processing}
-                  className="w-1/2 rounded-2xl h-11 text-xs"
+                  className="w-1/3 rounded-2xl h-11 text-xs"
                 >
                   Cancel
                 </Button>
@@ -670,19 +738,19 @@ export function PricingPage() {
                   type="button"
                   onClick={handleCheckoutConfirm}
                   disabled={processing}
-                  className="w-1/2 rounded-2xl h-11 text-xs font-bold bg-[#FF8317] hover:bg-[#e0710e] text-white shadow-soft"
+                  className="w-2/3 rounded-2xl h-11 text-xs font-bold bg-[#FF8317] hover:bg-[#e0710e] text-white shadow-soft"
                 >
                   {processing ? (
                     <>
                       <Loader2 className="size-4 mr-2 animate-spin" />
-                      Verifying...
+                      Opening Razorpay...
                     </>
                   ) : (
                     `Pay ₹${
                       billingCycle === "yearly"
                         ? selectedPlan.yearlyTotalPrice
                         : selectedPlan.monthlyPrice
-                    }`
+                    } via Razorpay`
                   )}
                 </Button>
               </div>
