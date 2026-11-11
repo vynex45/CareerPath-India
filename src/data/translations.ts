@@ -42,16 +42,22 @@ const dict = {
     "contact.thanks": "Thanks! We'll be in touch.",
     "faq.q1": "Is CareerPath India free?",
     "faq.a1":
-      "Yes — exploring careers, colleges and exams is completely free. Sign up to save and personalise.",
+      "Yes — exploring our 500+ careers catalog, top colleges, and entrance exams is 100% free forever. For personalized guidance, we offer affordable premium plans starting at just ₹79/month for AI career match assessments, personalized roadmaps, and 24/7 counselor chat.",
     "faq.q2": "Which classes is this for?",
     "faq.a2":
-      "Students from Class 10 through graduation, plus parents and teachers guiding them.",
+      "Students from Class 10 through graduation, plus parents and teachers guiding them through stream choices, competitive tests, and college admissions.",
     "faq.q3": "Do you cover regional colleges and exams?",
     "faq.a3":
       "Yes — alongside IITs, NITs and AIIMS, we cover state-level colleges and exams across India.",
     "faq.q4": "Can I use it in Hindi or Marathi?",
     "faq.a4":
       "Absolutely. Switch languages anytime from the globe icon in the header.",
+    "faq.q5": "What are the subscription plans and pricing?",
+    "faq.a5":
+      "We offer 4 flexible tiers: Free Explorer (₹0), Starter (₹79/month) for Class 10/11 stream decisions, Plus (₹199/month — Most Popular) with 15 AI assessments & personalized roadmaps, and Pro (₹499/month) for complete academic guidance with downloadable dossiers. Annual plans save up to 20%.",
+    "faq.q6": "What payment methods are supported, and can I cancel anytime?",
+    "faq.a6":
+      "We accept all Indian payment methods through Razorpay: UPI (Google Pay, PhonePe, Paytm, BHIM), RuPay/Visa/Mastercard cards, and Netbanking. You can cancel your subscription with a single click from your Student Dashboard anytime with zero cancellation fees.",
     "label.salary": "Salary range",
     "label.demand": "Demand",
     "label.growth": "Growth",
@@ -151,15 +157,21 @@ const dict = {
     "contact.thanks": "धन्यवाद! हम जल्द संपर्क करेंगे।",
     "faq.q1": "क्या CareerPath India मुफ़्त है?",
     "faq.a1":
-      "हाँ — करियर, कॉलेज और परीक्षाएँ देखना पूरी तरह मुफ़्त है। सेव और पर्सनलाइज़ के लिए साइन अप करें।",
+      "हाँ — 500+ करियर, कॉलेज और प्रवेश परीक्षाएँ देखना हमेशा के लिए 100% मुफ़्त है। पर्सनलाइज़्ड मार्गदर्शन के लिए, हमारे पास केवल ₹79/माह से शुरू होने वाले किफ़ायती प्लान हैं, जिनमें AI असेसमेंट, व्यक्तिगत रोडमैप और 24/7 AI काउंसलर शामिल हैं।",
     "faq.q2": "यह किस कक्षा के लिए है?",
     "faq.a2":
-      "कक्षा 10 से ग्रेजुएशन तक के छात्र, और मार्गदर्शन देने वाले माता-पिता व शिक्षक।",
+      "कक्षा 10 से ग्रेजुएशन तक के छात्र, और स्ट्रीम व कॉलेज चयन में उनका मार्गदर्शन करने वाले माता-पिता और शिक्षक।",
     "faq.q3": "क्या क्षेत्रीय कॉलेज और परीक्षाएँ भी हैं?",
     "faq.a3":
-      "हाँ — IIT, NIT, AIIMS के साथ राज्य स्तरीय कॉलेज और परीक्षाएँ भी शामिल हैं।",
+      "हाँ — IIT, NIT, AIIMS के साथ राज्य स्तरीय कॉलेज और परीक्षाएँ (MHT-CET, KCET, WBJEE, CUET) भी शामिल हैं।",
     "faq.q4": "क्या मैं हिन्दी या मराठी में उपयोग कर सकता हूँ?",
-    "faq.a4": "बिल्कुल। हेडर के ग्लोब आइकन से भाषा बदलें।",
+    "faq.a4": "बिल्कुल। हेडर के ग्लोब आइकन से कभी भी भाषा बदलें।",
+    "faq.q5": "सब्सक्रिप्शन प्लान और कीमतें क्या हैं?",
+    "faq.a5":
+      "हमारे पास 4 प्लान हैं: फ्री एक्सप्लोरर (₹0), स्टार्टर (₹79/माह), प्लस (₹199/माह — सर्वाधिक लोकप्रिय) जिसमें 15 AI असेसमेंट और कॉलेज सुझाव शामिल हैं, और प्रो (₹499/माह)। वार्षिक प्लान पर 20% तक की छूट मिलती है।",
+    "faq.q6": "भुगतान के कौन-से तरीके उपलब्ध हैं और क्या कभी भी रद्द कर सकते हैं?",
+    "faq.a6":
+      "हम रेज़रपे (Razorpay) के माध्यम से UPI (Google Pay, PhonePe, Paytm), RuPay/Visa कार्ड और नेटबैंकिंग स्वीकार करते हैं। आप अपने डैशबोर्ड से 1-क्लिक में कभी भी सब्सक्रिप्शन रद्द कर सकते हैं।",
     "label.salary": "वेतन सीमा",
     "label.demand": "माँग",
     "label.growth": "वृद्धि",
@@ -257,14 +269,22 @@ const dict = {
     "contact.submit": "सबस्क्राइब",
     "contact.thanks": "धन्यवाद! आम्ही लवकरच संपर्क करू.",
     "faq.q1": "CareerPath India मोफत आहे का?",
-    "faq.a1": "होय — करिअर, कॉलेजे आणि परीक्षा पाहणे पूर्णपणे मोफत आहे.",
+    "faq.a1":
+      "होय — 500+ करिअर, कॉलेजे आणि प्रवेश परीक्षा पाहणे कायम 100% मोफत आहे. वैयक्तिक मार्गदर्शनासाठी, फक्त ₹79/महिना पासून सुरू होणारे किमती प्लान उपलब्ध आहेत, ज्यामध्ये AI असेसमेंट, रोडमॅप आणि 24/7 AI समुपदेशक मिळतात.",
     "faq.q2": "कोणत्या इयत्तेसाठी आहे?",
-    "faq.a2": "इयत्ता 10 ते पदवीपर्यंतचे विद्यार्थी, पालक आणि शिक्षक.",
+    "faq.a2":
+      "इयत्ता 10 ते पदवीपर्यंतचे विद्यार्थी, आणि शाखा व कॉलेज निवडीत मार्गदर्शन करणारे पालक आणि शिक्षक.",
     "faq.q3": "प्रादेशिक कॉलेजे आणि परीक्षा आहेत का?",
     "faq.a3":
-      "होय — IIT, NIT, AIIMS सोबत राज्यस्तरीय कॉलेजे आणि परीक्षाही समाविष्ट.",
+      "होय — IIT, NIT, AIIMS सोबत राज्यस्तरीय कॉलेजे आणि परीक्षा (MHT-CET, KCET, WBJEE, CUET) समाविष्ट आहेत.",
     "faq.q4": "हिन्दी किंवा मराठीत वापरता येईल का?",
-    "faq.a4": "नक्कीच. हेडरमधील ग्लोब आयकॉनवरून भाषा बदला.",
+    "faq.a4": "नक्कीच. हेडरमधील ग्लोब आयकॉनवरून कधीही भाषा बदला.",
+    "faq.q5": "सबस्क्रिप्शन प्लान आणि शुल्क काय आहे?",
+    "faq.a5":
+      "आमचे 4 प्लान आहेत: फ्री एक्सप्लोरर (₹0), स्टार्टर (₹79/महिना), प्लस (₹199/महिना — सर्वाधिक लोकप्रिय) आणि प्रो (₹499/महिना). वार्षिक सबस्क्रिप्शनवर 20% पर्यंत सवलत मिळते.",
+    "faq.q6": "पेमेंटचे कोणते पर्याय आहेत आणि कधीही रद्द करता येईल का?",
+    "faq.a6":
+      "आम्ही रेझरपे (Razorpay) द्वारे सर्व UPI (Google Pay, PhonePe, Paytm), RuPay/Visa कार्ड्स आणि नेटबँकिंग स्वीकारतो. तुम्ही तुमच्या डॅशबोर्डवरून कधीही एका क्लिकवर सबस्क्रिप्शन रद्द करू शकता.",
     "label.salary": "पगार श्रेणी",
     "label.demand": "मागणी",
     "label.growth": "वाढ",

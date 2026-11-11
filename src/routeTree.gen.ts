@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AssessmentHubRouteImport } from './routes/assessment-hub'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -23,6 +24,8 @@ import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GovtJobsRouteImport } from './routes/govt-jobs'
 import { Route as MentorsRouteImport } from './routes/mentors'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RecommendationsRouteImport } from './routes/recommendations'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScholarshipsRouteImport } from './routes/scholarships'
@@ -56,6 +59,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssessmentRoute = AssessmentRouteImport.update({
@@ -116,6 +124,16 @@ const GovtJobsRoute = GovtJobsRouteImport.update({
 const MentorsRoute = MentorsRouteImport.update({
   id: '/mentors',
   path: '/mentors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecommendationsRoute = RecommendationsRouteImport.update({
@@ -253,6 +271,7 @@ const AuthenticatedAdminExamsExamIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/assessment': typeof AssessmentRoute
   '/assessment-hub': typeof AssessmentHubRoute
   '/auth': typeof AuthRoute
@@ -265,6 +284,8 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/govt-jobs': typeof GovtJobsRoute
   '/mentors': typeof MentorsRoute
+  '/pricing': typeof PricingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/recommendations': typeof RecommendationsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scholarships': typeof ScholarshipsRoute
@@ -293,6 +314,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/assessment': typeof AssessmentRoute
   '/assessment-hub': typeof AssessmentHubRoute
   '/auth': typeof AuthRoute
@@ -305,6 +327,8 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/govt-jobs': typeof GovtJobsRoute
   '/mentors': typeof MentorsRoute
+  '/pricing': typeof PricingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/recommendations': typeof RecommendationsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scholarships': typeof ScholarshipsRoute
@@ -335,6 +359,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/about': typeof AboutRoute
   '/assessment': typeof AssessmentRoute
   '/assessment-hub': typeof AssessmentHubRoute
   '/auth': typeof AuthRoute
@@ -347,6 +372,8 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/govt-jobs': typeof GovtJobsRoute
   '/mentors': typeof MentorsRoute
+  '/pricing': typeof PricingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/recommendations': typeof RecommendationsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/scholarships': typeof ScholarshipsRoute
@@ -377,6 +404,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/assessment'
     | '/assessment-hub'
     | '/auth'
@@ -389,6 +417,8 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/govt-jobs'
     | '/mentors'
+    | '/pricing'
+    | '/privacy-policy'
     | '/recommendations'
     | '/reset-password'
     | '/scholarships'
@@ -417,6 +447,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/assessment'
     | '/assessment-hub'
     | '/auth'
@@ -429,6 +460,8 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/govt-jobs'
     | '/mentors'
+    | '/pricing'
+    | '/privacy-policy'
     | '/recommendations'
     | '/reset-password'
     | '/scholarships'
@@ -458,6 +491,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/about'
     | '/assessment'
     | '/assessment-hub'
     | '/auth'
@@ -470,6 +504,8 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/govt-jobs'
     | '/mentors'
+    | '/pricing'
+    | '/privacy-policy'
     | '/recommendations'
     | '/reset-password'
     | '/scholarships'
@@ -500,6 +536,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AboutRoute: typeof AboutRoute
   AssessmentRoute: typeof AssessmentRoute
   AssessmentHubRoute: typeof AssessmentHubRoute
   AuthRoute: typeof AuthRoute
@@ -512,6 +549,8 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GovtJobsRoute: typeof GovtJobsRoute
   MentorsRoute: typeof MentorsRoute
+  PricingRoute: typeof PricingRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RecommendationsRoute: typeof RecommendationsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ScholarshipsRoute: typeof ScholarshipsRoute
@@ -540,6 +579,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assessment': {
@@ -624,6 +670,20 @@ declare module '@tanstack/react-router' {
       path: '/mentors'
       fullPath: '/mentors'
       preLoaderRoute: typeof MentorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recommendations': {
@@ -886,6 +946,7 @@ const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AboutRoute: AboutRoute,
   AssessmentRoute: AssessmentRoute,
   AssessmentHubRoute: AssessmentHubRoute,
   AuthRoute: AuthRoute,
@@ -898,6 +959,8 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   GovtJobsRoute: GovtJobsRoute,
   MentorsRoute: MentorsRoute,
+  PricingRoute: PricingRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   RecommendationsRoute: RecommendationsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ScholarshipsRoute: ScholarshipsRoute,

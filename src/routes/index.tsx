@@ -45,6 +45,9 @@ import {
   Flame,
   Building2,
   IndianRupee,
+  Crown,
+  Zap,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ContactSection } from "@/components/site/ContactSection";
@@ -916,6 +919,192 @@ function LandingPage() {
         </div>
       </Section>
 
+      {/* PRICING & SUBSCRIPTION PLANS PREVIEW */}
+      <Section
+        title="Simple, Affordable Plans for Every Indian Student"
+        subtitle="Start free forever or unlock multi-year AI career roadmaps from just ₹79/month."
+        icon={<Crown className="size-5 text-[#FF8317]" />}
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {/* Plan 1: Free Explorer */}
+            <div className="rounded-3xl border border-border/70 bg-card p-5 flex flex-col justify-between shadow-soft hover:shadow-md transition-all">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Free Forever
+                </span>
+                <h3 className="font-display text-xl font-bold text-foreground mt-1">
+                  Explorer
+                </h3>
+                <div className="mt-3 flex items-baseline gap-1">
+                  <span className="font-display text-3xl font-extrabold text-foreground">₹0</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                  Browse 500+ careers, colleges, and national entrance exams with zero cost.
+                </p>
+                <ul className="mt-4 space-y-2 text-xs text-muted-foreground border-t border-border/60 pt-3">
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-emerald-600 shrink-0" />
+                    <span>500+ Careers & Pay Scales</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-emerald-600 shrink-0" />
+                    <span>Top Colleges & Cutoffs</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-emerald-600 shrink-0" />
+                    <span>1 AI Assessment Preview</span>
+                  </li>
+                </ul>
+              </div>
+              <Button asChild variant="outline" size="sm" className="w-full mt-5 rounded-xl text-xs h-9">
+                <Link to="/auth" search={{ mode: "signup" }}>
+                  Get Started Free
+                </Link>
+              </Button>
+            </div>
+
+            {/* Plan 2: Starter */}
+            <div className="rounded-3xl border border-border/70 bg-card p-5 flex flex-col justify-between shadow-soft hover:shadow-md transition-all">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8317]">
+                  Best for Class 10/11
+                </span>
+                <h3 className="font-display text-xl font-bold text-foreground mt-1">
+                  Starter
+                </h3>
+                <div className="mt-3 flex items-baseline gap-1">
+                  <span className="font-display text-3xl font-extrabold text-foreground">₹79</span>
+                  <span className="text-xs text-muted-foreground font-semibold">/ month</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                  Structured career roadmaps, study planner, and monthly AI assessments.
+                </p>
+                <ul className="mt-4 space-y-2 text-xs text-muted-foreground border-t border-border/60 pt-3">
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-[#FF8317] shrink-0" />
+                    <span className="font-medium">3 AI Assessments / month</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-[#FF8317] shrink-0" />
+                    <span>Career Comparison Tool</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-[#FF8317] shrink-0" />
+                    <span>AI Counselor (50 msgs/mo)</span>
+                  </li>
+                </ul>
+              </div>
+              <Button asChild variant="outline" size="sm" className="w-full mt-5 rounded-xl text-xs h-9">
+                <Link to="/pricing">
+                  Choose Starter
+                </Link>
+              </Button>
+            </div>
+
+            {/* Plan 3: Plus */}
+            <div className="rounded-3xl border-2 border-[#FF8317] bg-[#FFFCF7] dark:bg-card p-5 flex flex-col justify-between shadow-glow relative scale-[1.02] transition-all">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FF8317] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider shadow-sm">
+                  <Crown className="size-3" />
+                  Most Popular
+                </span>
+              </div>
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF8317] block mt-1">
+                  Full Guidance
+                </span>
+                <h3 className="font-display text-xl font-bold text-foreground mt-1">
+                  Plus
+                </h3>
+                <div className="mt-3 flex items-baseline gap-1">
+                  <span className="font-display text-3xl font-extrabold text-[#FF8317]">₹199</span>
+                  <span className="text-xs text-muted-foreground font-semibold">/ month</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                  Complete roadmap companion for competitive exams and college admissions.
+                </p>
+                <ul className="mt-4 space-y-2 text-xs text-muted-foreground border-t border-border/60 pt-3">
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-[#FF8317] shrink-0" />
+                    <span className="font-semibold">15 AI Assessments / month</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-[#FF8317] shrink-0" />
+                    <span>Multi-Year Career Roadmap</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-[#FF8317] shrink-0" />
+                    <span>AI Counselor (250 msgs/mo)</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-[#FF8317] shrink-0" />
+                    <span>College Recommendation Engine</span>
+                  </li>
+                </ul>
+              </div>
+              <Button asChild size="sm" className="w-full mt-5 rounded-xl text-xs h-9 font-bold bg-[#FF8317] hover:bg-[#e0710e] text-white shadow-soft">
+                <Link to="/pricing">
+                  Upgrade to Plus
+                </Link>
+              </Button>
+            </div>
+
+            {/* Plan 4: Pro */}
+            <div className="rounded-3xl border border-border/70 bg-card p-5 flex flex-col justify-between shadow-soft hover:shadow-md transition-all">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Unlimited Guidance
+                </span>
+                <h3 className="font-display text-xl font-bold text-foreground mt-1">
+                  Pro
+                </h3>
+                <div className="mt-3 flex items-baseline gap-1">
+                  <span className="font-display text-3xl font-extrabold text-foreground">₹499</span>
+                  <span className="text-xs text-muted-foreground font-semibold">/ month</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                  1-on-1 AI advisory, cut-off analytics, and downloadable career dossiers.
+                </p>
+                <ul className="mt-4 space-y-2 text-xs text-muted-foreground border-t border-border/60 pt-3">
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-primary shrink-0" />
+                    <span className="font-semibold">50 AI Assessments / month</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-primary shrink-0" />
+                    <span>Advanced Counselor (1,000 msgs)</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-primary shrink-0" />
+                    <span>Downloadable PDF Dossiers</span>
+                  </li>
+                  <li className="flex items-center gap-2 text-foreground">
+                    <Check className="size-3.5 text-primary shrink-0" />
+                    <span>Priority Support Desk</span>
+                  </li>
+                </ul>
+              </div>
+              <Button asChild variant="outline" size="sm" className="w-full mt-5 rounded-xl text-xs h-9">
+                <Link to="/pricing">
+                  Get Pro Access
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="mt-6 text-center">
+            <Link
+              to="/pricing"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF8317] hover:underline"
+            >
+              <span>View full feature comparison matrix & annual savings (Save 20%)</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+        </div>
+      </Section>
+
       {/* FREQUENTLY ASKED QUESTIONS */}
       <Section
         title={t("section.faq")}
@@ -924,7 +1113,7 @@ function LandingPage() {
       >
         <div className="mx-auto max-w-3xl">
           <Accordion type="single" collapsible className="w-full">
-            {[1, 2, 3, 4].map((i) => (
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <AccordionItem key={i} value={`q${i}`}>
                 <AccordionTrigger className="text-left font-medium text-sm md:text-base">
                   {t(`faq.q${i}` as `faq.q1`)}
@@ -935,6 +1124,28 @@ function LandingPage() {
               </AccordionItem>
             ))}
           </Accordion>
+
+          <div className="mt-8 rounded-2xl border border-border/70 bg-[#FFFCF7] dark:bg-card p-6 text-center shadow-soft">
+            <h4 className="font-display text-base font-bold text-foreground">
+              Have questions about choosing a subscription?
+            </h4>
+            <p className="mt-1 text-xs text-muted-foreground max-w-md mx-auto">
+              Compare all 4 plans side-by-side or reach out to our counseling desk for personalized guidance.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="sm" className="rounded-xl text-xs font-bold bg-[#FF8317] hover:bg-[#e0710e] text-white shadow-soft">
+                <Link to="/pricing">
+                  <Zap className="size-3.5 mr-1.5" />
+                  View All Pricing Plans (from ₹79)
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="rounded-xl text-xs">
+                <Link to="/contact">
+                  Contact Counseling Desk
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </Section>
 

@@ -3,7 +3,7 @@
 
 Extend the existing app. No existing route, component, style, or backend behavior is removed or restyled. All new work is additive.
 
-## 1. Database (Lovable Cloud)
+## 1. Database ()
 
 New table `careers_live` designed to hold 10,000+ rows with all detail-page fields as columns/JSONB so the UI never needs code changes when new careers are added.
 

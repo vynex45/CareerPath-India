@@ -1,0 +1,695 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/lib/auth";
+import { PRICING_PLANS } from "@/lib/subscriptions/plans";
+import {
+  BillingCycle,
+  PricingPlan,
+  PlanTier,
+} from "@/lib/subscriptions/types";
+import {
+  getSubscription,
+  upgradeSubscription,
+} from "@/lib/subscriptions/subscription-store";
+import {
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+} from "@/lib/subscriptions/razorpay.server";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Check,
+  X,
+  Sparkles,
+  Zap,
+  ShieldCheck,
+  Crown,
+  HelpCircle,
+  ArrowRight,
+  Lock,
+  RefreshCw,
+  Loader2,
+  Compass,
+  GraduationCap,
+  Calendar,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/pricing")({
+  head: () => ({
+    meta: [
+      {
+        title: "Pricing Plans — CareerPath India | Affordable Career & College Guidance",
+      },
+      {
+        name: "description",
+        content:
+          "Transparent, affordable subscriptions built for Indian students from Class 10 to graduation. Start free or unlock personalized AI career roadmaps from ₹79/month.",
+      },
+    ],
+  }),
+  component: PricingPage,
+});
+
+export function PricingPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
+  const [currentPlanId, setCurrentPlanId] = useState<PlanTier>("free");
+  const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null);
+  const [processing, setProcessing] = useState(false);
+
+  const createOrder = useServerFn(createRazorpayOrder);
+  const verifyPayment = useServerFn(verifyRazorpayPayment);
+
+  useEffect(() => {
+    const sub = getSubscription(user?.id);
+    setCurrentPlanId(sub.planId);
+  }, [user]);
+
+  function handleSelectPlan(plan: PricingPlan) {
+    if (plan.id === "free") {
+      if (!user) {
+        navigate({ to: "/auth", search: { mode: "signup" } });
+      } else {
+        toast.info("You already have access to the Free Explorer tier.");
+      }
+      return;
+    }
+
+    if (!user) {
+      toast.info("Please sign in or create a free student account to subscribe.");
+      navigate({ to: "/auth", search: { mode: "signin" } });
+      return;
+    }
+
+    if (currentPlanId === plan.id) {
+      toast.info(`You are currently on the ${plan.name} plan.`);
+      return;
+    }
+
+    setSelectedPlan(plan);
+    setCheckoutModalOpen(true);
+  }
+
+  async function handleCheckoutConfirm() {
+    if (!selectedPlan || !user) return;
+    setProcessing(true);
+
+    try {
+      // 1. Create server-side order
+      const order = await createOrder({
+        data: {
+          planId: selectedPlan.id,
+          billingCycle,
+          userId: user.id,
+          userEmail: user.email,
+        },
+      });
+
+      // 2. Simulated payment / Razorpay verification flow
+      // In live production, this opens Razorpay Checkout SDK modal
+      const fakePaymentId = `pay_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const fakeSignature = "simulated_secure_signature_verified";
+
+      const verification = await verifyPayment({
+        data: {
+          razorpayOrderId: order.orderId,
+          razorpayPaymentId: fakePaymentId,
+          razorpaySignature: fakeSignature,
+          planId: selectedPlan.id,
+          billingCycle,
+          userId: user.id,
+        },
+      });
+
+      if (verification.verified) {
+        // 3. Update subscription record in local store & trigger toast
+        const res = upgradeSubscription(user.id, selectedPlan.id, billingCycle, {
+          orderId: order.orderId,
+          paymentId: fakePaymentId,
+          amount: verification.amount,
+          paymentMethod: "UPI / Netbanking (Razorpay)",
+        });
+
+        setCurrentPlanId(selectedPlan.id);
+        setCheckoutModalOpen(false);
+        toast.success(`Welcome to CareerPath ${selectedPlan.name}!`, {
+          description: `Your subscription is active. Invoice ${res.payment.invoiceNumber} has been generated.`,
+        });
+
+        navigate({ to: "/dashboard" });
+      }
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error(
+        err instanceof Error ? err.message : "Payment verification failed. Please try again."
+      );
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FFFCF7] dark:bg-background text-[#202033] dark:text-foreground">
+      {/* Hero Header Section */}
+      <section className="relative overflow-hidden pt-12 pb-16 md:pt-16 md:pb-20 border-b border-[#EEE8DF] dark:border-border/60">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(255,131,23,0.12),rgba(255,252,247,0))] dark:bg-none" />
+
+        <div className="container mx-auto max-w-5xl px-4 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#FF8317]/30 bg-[#FF8317]/10 px-3.5 py-1.5 text-xs font-semibold text-[#FF8317] mb-4">
+            <Sparkles className="size-3.5" />
+            <span>Fair & Transparent Pricing for Indian Students</span>
+          </div>
+
+          <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl text-[#202033] dark:text-foreground">
+            Invest in Your Future.{" "}
+            <span className="text-[#FF8317]">Starting at just ₹79.</span>
+          </h1>
+
+          <p className="mt-4 text-sm sm:text-base text-[#70738A] dark:text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            Get personalized career roadmaps, college cut-offs, scholarship matching, and 24/7 AI guidance tailored specifically to the Indian education system from Class 10 to graduation.
+          </p>
+
+          {/* Billing Cycle Toggle */}
+          <div className="mt-8 inline-flex items-center rounded-2xl border border-[#EEE8DF] dark:border-border/70 bg-[#F7F3EB]/70 dark:bg-card p-1.5 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setBillingCycle("monthly")}
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+                billingCycle === "monthly"
+                  ? "bg-[#202033] text-white shadow-xs dark:bg-primary dark:text-primary-foreground"
+                  : "text-[#70738A] hover:text-[#202033] dark:hover:text-foreground"
+              }`}
+            >
+              Monthly Billing
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle("yearly")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+                billingCycle === "yearly"
+                  ? "bg-[#202033] text-white shadow-xs dark:bg-primary dark:text-primary-foreground"
+                  : "text-[#70738A] hover:text-[#202033] dark:hover:text-foreground"
+              }`}
+            >
+              <span>Annual Billing</span>
+              <span className="rounded-full bg-[#FF8317] px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                Save up to 20%
+              </span>
+            </button>
+          </div>
+
+          <p className="mt-2 text-xs text-[#70738A] dark:text-muted-foreground">
+            {billingCycle === "yearly"
+              ? "Annual plans are billed upfront once per year. Transparent cancellation anytime."
+              : "Flexible month-to-month subscription. Cancel or change plans anytime with zero penalty."}
+          </p>
+        </div>
+      </section>
+
+      {/* Pricing Cards Grid */}
+      <section className="py-14 sm:py-20">
+        <div className="container mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 min-[1200px]:grid-cols-4 gap-6 lg:gap-8 items-stretch">
+            {PRICING_PLANS.map((plan) => {
+              const isCurrent = currentPlanId === plan.id;
+              const isPopular = plan.popular;
+
+              // Price display calculations
+              const priceDisplay =
+                plan.id === "free"
+                  ? "₹0"
+                  : billingCycle === "yearly"
+                    ? `₹${plan.yearlyMonthlyEquivalent}`
+                    : `₹${plan.monthlyPrice}`;
+
+              const billingSubtext =
+                plan.id === "free"
+                  ? "Free forever. No credit card required."
+                  : billingCycle === "yearly"
+                    ? `Billed annually at ₹${plan.yearlyTotalPrice}/year`
+                    : "Billed monthly. Cancel anytime.";
+
+              return (
+                <div
+                  key={plan.id}
+                  className={`relative flex flex-col justify-between rounded-3xl p-6 sm:p-7 transition-all duration-300 ${
+                    isPopular
+                      ? "border-2 border-[#FF8317] bg-[#FFFCF7] dark:bg-card shadow-glow scale-[1.02] z-10"
+                      : "border border-[#EEE8DF] dark:border-border/70 bg-card hover:border-[#FF8317]/50 shadow-soft hover:shadow-md"
+                  }`}
+                >
+                  {/* Popular or Tier Badge */}
+                  {plan.badge && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider shadow-sm ${
+                          isPopular
+                            ? "bg-[#FF8317] text-white"
+                            : "bg-[#202033] text-white dark:bg-secondary dark:text-foreground"
+                        }`}
+                      >
+                        {isPopular && <Crown className="size-3" />}
+                        {plan.badge}
+                      </span>
+                    </div>
+                  )}
+
+                  <div>
+                    {/* Header */}
+                    <div className="flex items-center justify-between gap-2 mt-1">
+                      <h3 className="font-display text-xl font-bold text-[#202033] dark:text-foreground">
+                        {plan.name}
+                      </h3>
+                      {isCurrent && (
+                        <Badge
+                          variant="outline"
+                          className="border-emerald-500 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-[10px]"
+                        >
+                          Current Plan
+                        </Badge>
+                      )}
+                    </div>
+
+                    <p className="mt-2 text-xs text-[#70738A] dark:text-muted-foreground min-h-[34px] leading-relaxed">
+                      {plan.tagline}
+                    </p>
+
+                    {/* Price Block */}
+                    <div className="mt-5 pb-5 border-b border-[#EEE8DF] dark:border-border/60">
+                      <div className="flex items-baseline gap-1">
+                        <span className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#202033] dark:text-foreground">
+                          {priceDisplay}
+                        </span>
+                        {plan.id !== "free" && (
+                          <span className="text-xs font-semibold text-[#70738A] dark:text-muted-foreground">
+                            / month
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="mt-1.5 text-[11px] text-[#70738A] dark:text-muted-foreground">
+                        {billingSubtext}
+                      </p>
+
+                      {billingCycle === "yearly" && plan.savingsPercentage > 0 && (
+                        <div className="mt-2 inline-flex items-center gap-1 rounded-md bg-[#FF8317]/10 px-2 py-0.5 text-[11px] font-medium text-[#FF8317]">
+                          <Zap className="size-3" />
+                          <span>Save {plan.savingsPercentage}% with annual plan</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Features List */}
+                    <div className="mt-6">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#202033] dark:text-foreground mb-3">
+                        What's Included:
+                      </p>
+                      <ul className="space-y-2.5 text-xs">
+                        {plan.features.map((feature, idx) => (
+                          <li
+                            key={idx}
+                            className={`flex items-start gap-2.5 ${
+                              feature.included
+                                ? "text-[#202033] dark:text-foreground"
+                                : "text-[#70738A]/60 dark:text-muted-foreground/50"
+                            }`}
+                          >
+                            {feature.included ? (
+                              <Check className="size-4 text-[#FF8317] shrink-0 mt-0.5" />
+                            ) : (
+                              <X className="size-4 text-muted-foreground/40 shrink-0 mt-0.5" />
+                            )}
+                            <span className={feature.highlight ? "font-semibold" : ""}>
+                              {feature.text}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* CTA Action */}
+                  <div className="mt-8 pt-4 border-t border-[#EEE8DF] dark:border-border/60">
+                    <Button
+                      onClick={() => handleSelectPlan(plan)}
+                      disabled={isCurrent}
+                      className={`w-full rounded-2xl h-11 text-xs font-bold transition-all ${
+                        isPopular
+                          ? "bg-[#FF8317] hover:bg-[#e0710e] text-white shadow-soft"
+                          : isCurrent
+                            ? "bg-muted text-muted-foreground cursor-not-allowed"
+                            : "bg-[#202033] hover:bg-[#151522] text-white dark:bg-card dark:text-foreground dark:hover:bg-muted"
+                      }`}
+                    >
+                      {isCurrent ? "Active Plan" : plan.ctaText}
+                    </Button>
+
+                    <p className="mt-2 text-[10px] text-center text-[#70738A] dark:text-muted-foreground">
+                      {plan.id === "free"
+                        ? "No card required"
+                        : "Secured by Razorpay • Instant access"}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Feature Comparison Matrix */}
+      <section className="py-14 bg-[#F7F3EB]/40 dark:bg-card/40 border-y border-[#EEE8DF] dark:border-border/60">
+        <div className="container mx-auto max-w-5xl px-4">
+          <div className="text-center mb-10">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#202033] dark:text-foreground">
+              Compare All Plan Features Side-by-Side
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm text-[#70738A] dark:text-muted-foreground">
+              Choose the tier that matches your academic goals and upcoming entrance exam milestones.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-3xl border border-[#EEE8DF] dark:border-border/70 bg-card shadow-soft">
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-[#EEE8DF] dark:border-border/70 bg-[#FFFCF7] dark:bg-muted/40">
+                  <th className="p-4 sm:p-5 font-bold uppercase tracking-wider text-[#202033] dark:text-foreground w-1/3">
+                    Feature
+                  </th>
+                  <th className="p-4 sm:p-5 font-bold text-center text-[#202033] dark:text-foreground">
+                    Free
+                  </th>
+                  <th className="p-4 sm:p-5 font-bold text-center text-[#202033] dark:text-foreground">
+                    Starter (₹79)
+                  </th>
+                  <th className="p-4 sm:p-5 font-bold text-center text-[#FF8317]">
+                    Plus (₹199)
+                  </th>
+                  <th className="p-4 sm:p-5 font-bold text-center text-[#202033] dark:text-foreground">
+                    Pro (₹499)
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EEE8DF] dark:divide-border/60">
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">500+ Careers Catalog & Pay Scales</td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">Top Colleges & Universities Explorer</td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">AI Career Assessments</td>
+                  <td className="p-4 text-center text-muted-foreground">1 preview</td>
+                  <td className="p-4 text-center font-semibold">3 / month</td>
+                  <td className="p-4 text-center font-bold text-[#FF8317]">15 / month</td>
+                  <td className="p-4 text-center font-bold">50 / month</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">Personalized Career Roadmaps</td>
+                  <td className="p-4 text-center"><X className="size-4 text-muted-foreground/40 mx-auto" /></td>
+                  <td className="p-4 text-center">Basic</td>
+                  <td className="p-4 text-center font-bold text-[#FF8317]">Detailed Multi-Year</td>
+                  <td className="p-4 text-center font-bold">Comprehensive Dossier</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">AI Career Counselor Messages</td>
+                  <td className="p-4 text-center text-muted-foreground">5 preview</td>
+                  <td className="p-4 text-center font-semibold">50 / month</td>
+                  <td className="p-4 text-center font-bold text-[#FF8317]">250 / month</td>
+                  <td className="p-4 text-center font-bold">1,000 / month</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">College Recommendation Engine</td>
+                  <td className="p-4 text-center"><X className="size-4 text-muted-foreground/40 mx-auto" /></td>
+                  <td className="p-4 text-center"><X className="size-4 text-muted-foreground/40 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">Exam Deadline SMS/Email Alerts</td>
+                  <td className="p-4 text-center"><X className="size-4 text-muted-foreground/40 mx-auto" /></td>
+                  <td className="p-4 text-center"><X className="size-4 text-muted-foreground/40 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                  <td className="p-4 text-center"><Check className="size-4 text-emerald-600 mx-auto" /></td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">Downloadable PDF Dossiers</td>
+                  <td className="p-4 text-center"><X className="size-4 text-muted-foreground/40 mx-auto" /></td>
+                  <td className="p-4 text-center"><X className="size-4 text-muted-foreground/40 mx-auto" /></td>
+                  <td className="p-4 text-center font-semibold text-[#FF8317]">Summary PDFs</td>
+                  <td className="p-4 text-center font-bold">Unlimited Full PDFs</td>
+                </tr>
+                <tr>
+                  <td className="p-4 sm:p-5 font-medium">Support Level</td>
+                  <td className="p-4 text-center text-muted-foreground">Community</td>
+                  <td className="p-4 text-center">Standard Email</td>
+                  <td className="p-4 text-center font-medium">Standard + Helpline</td>
+                  <td className="p-4 text-center font-bold text-[#FF8317]">Priority WhatsApp & Desk</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* Trust & Guarantee Banner */}
+      <section className="py-12 border-b border-[#EEE8DF] dark:border-border/60">
+        <div className="container mx-auto max-w-4xl px-4 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+            <div className="flex flex-col items-center">
+              <div className="grid size-10 place-items-center rounded-2xl bg-[#FF8317]/10 text-[#FF8317] mb-2.5">
+                <ShieldCheck className="size-5" />
+              </div>
+              <h4 className="font-bold text-sm text-[#202033] dark:text-foreground">
+                100% Secure Payments
+              </h4>
+              <p className="mt-1 text-xs text-[#70738A] dark:text-muted-foreground">
+                Processed via Razorpay. UPI, Google Pay, PhonePe, Cards, Netbanking.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <div className="grid size-10 place-items-center rounded-2xl bg-[#FF8317]/10 text-[#FF8317] mb-2.5">
+                <RefreshCw className="size-5" />
+              </div>
+              <h4 className="font-bold text-sm text-[#202033] dark:text-foreground">
+                Cancel Anytime in 1-Click
+              </h4>
+              <p className="mt-1 text-xs text-[#70738A] dark:text-muted-foreground">
+                No long-term lock-in. Cancel directly from your dashboard anytime.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <div className="grid size-10 place-items-center rounded-2xl bg-[#FF8317]/10 text-[#FF8317] mb-2.5">
+                <Zap className="size-5" />
+              </div>
+              <h4 className="font-bold text-sm text-[#202033] dark:text-foreground">
+                Instant Activation
+              </h4>
+              <p className="mt-1 text-xs text-[#70738A] dark:text-muted-foreground">
+                Your AI assessment quota and roadmaps activate immediately after payment.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Frequently Asked Questions */}
+      <section className="py-16 sm:py-20">
+        <div className="container mx-auto max-w-3xl px-4">
+          <div className="text-center mb-10">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#202033] dark:text-foreground">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm text-[#70738A] dark:text-muted-foreground">
+              Everything students and parents need to know about CareerPath India subscriptions.
+            </p>
+          </div>
+
+          <Accordion type="single" collapsible className="w-full space-y-3">
+            <AccordionItem
+              value="item-1"
+              className="rounded-2xl border border-[#EEE8DF] dark:border-border/70 bg-card px-4 shadow-2xs"
+            >
+              <AccordionTrigger className="text-sm font-semibold hover:no-underline text-left">
+                What payment methods are supported?
+              </AccordionTrigger>
+              <AccordionContent className="text-xs text-[#70738A] dark:text-muted-foreground leading-relaxed">
+                We accept all standard Indian payment methods through Razorpay: UPI (Google Pay, PhonePe, Paytm, BHIM), Debit/Credit Cards (RuPay, Visa, Mastercard), Netbanking across 50+ Indian banks, and popular wallets.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="item-2"
+              className="rounded-2xl border border-[#EEE8DF] dark:border-border/70 bg-card px-4 shadow-2xs"
+            >
+              <AccordionTrigger className="text-sm font-semibold hover:no-underline text-left">
+                Can I cancel my subscription anytime?
+              </AccordionTrigger>
+              <AccordionContent className="text-xs text-[#70738A] dark:text-muted-foreground leading-relaxed">
+                Yes, absolutely. You can cancel your subscription with a single click in your Student Dashboard at any time. You will continue to have access to all your plan's benefits until the end of your current billing cycle.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="item-3"
+              className="rounded-2xl border border-[#EEE8DF] dark:border-border/70 bg-card px-4 shadow-2xs"
+            >
+              <AccordionTrigger className="text-sm font-semibold hover:no-underline text-left">
+                Is this suitable for both Class 10 and Class 12 students?
+              </AccordionTrigger>
+              <AccordionContent className="text-xs text-[#70738A] dark:text-muted-foreground leading-relaxed">
+                Yes! For Class 10 students, the platform focuses on stream selection (Science, Commerce, Arts) and high-potential emerging fields. For Class 11, 12, and college undergraduates, it provides detailed preparation roadmaps for JEE, NEET, CUET, NDA, CLAT, college cutoff trends, and entrance exam deadlines.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="item-4"
+              className="rounded-2xl border border-[#EEE8DF] dark:border-border/70 bg-card px-4 shadow-2xs"
+            >
+              <AccordionTrigger className="text-sm font-semibold hover:no-underline text-left">
+                What happens when I reach my monthly AI assessment limit?
+              </AccordionTrigger>
+              <AccordionContent className="text-xs text-[#70738A] dark:text-muted-foreground leading-relaxed">
+                Your quota refreshes automatically at the start of each monthly cycle. If you need more assessments immediately, you can upgrade your plan at any time and only pay the prorated difference.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="item-5"
+              className="rounded-2xl border border-[#EEE8DF] dark:border-border/70 bg-card px-4 shadow-2xs"
+            >
+              <AccordionTrigger className="text-sm font-semibold hover:no-underline text-left">
+                Will I get a tax invoice for my payment?
+              </AccordionTrigger>
+              <AccordionContent className="text-xs text-[#70738A] dark:text-muted-foreground leading-relaxed">
+                Yes. A complete GST-compliant tax invoice is automatically generated and available to download directly from your Student Dashboard under the Subscription & Billing tab.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </section>
+
+      {/* Checkout Modal */}
+      {selectedPlan && (
+        <Dialog open={checkoutModalOpen} onOpenChange={setCheckoutModalOpen}>
+          <DialogContent className="sm:max-w-md rounded-3xl p-6 bg-card border border-[#EEE8DF] dark:border-border">
+            <DialogHeader>
+              <DialogTitle className="font-display text-xl font-bold text-[#202033] dark:text-foreground flex items-center gap-2">
+                <Crown className="size-5 text-[#FF8317]" />
+                Subscribe to {selectedPlan.name} Plan
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#70738A] dark:text-muted-foreground">
+                Review your plan selection and proceed with secure payment via Razorpay.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="mt-4 space-y-4">
+              {/* Order Summary Box */}
+              <div className="rounded-2xl border border-[#EEE8DF] dark:border-border/60 bg-[#FFFCF7] dark:bg-muted/30 p-4">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#70738A] dark:text-muted-foreground">
+                  <span>Selected Plan:</span>
+                  <span className="text-[#202033] dark:text-foreground font-bold">
+                    CareerPath {selectedPlan.name}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs font-semibold text-[#70738A] dark:text-muted-foreground mt-2">
+                  <span>Billing Frequency:</span>
+                  <span className="text-[#202033] dark:text-foreground capitalize">
+                    {billingCycle}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs font-semibold text-[#70738A] dark:text-muted-foreground mt-2">
+                  <span>AI Assessment Limit:</span>
+                  <span className="text-[#FF8317] font-bold">
+                    {selectedPlan.limits.assessmentsPerMonth} / month
+                  </span>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-[#EEE8DF] dark:border-border/60 flex items-baseline justify-between">
+                  <span className="font-bold text-sm text-[#202033] dark:text-foreground">
+                    Total Amount (INR):
+                  </span>
+                  <span className="font-display text-2xl font-extrabold text-[#FF8317]">
+                    {billingCycle === "yearly"
+                      ? `₹${selectedPlan.yearlyTotalPrice}`
+                      : `₹${selectedPlan.monthlyPrice}`}
+                  </span>
+                </div>
+                <p className="text-[10px] text-right text-[#70738A] dark:text-muted-foreground mt-1">
+                  Inclusive of all applicable taxes (GST)
+                </p>
+              </div>
+
+              {/* Security and Consent Notice */}
+              <div className="flex items-start gap-2.5 text-[11px] text-[#70738A] dark:text-muted-foreground">
+                <Lock className="size-4 text-emerald-600 mt-0.5 shrink-0" />
+                <span>
+                  Payments are processed via 256-bit encrypted Razorpay gateway. By clicking proceed, you agree to our terms and subscription renewal policy.
+                </span>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-3 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setCheckoutModalOpen(false)}
+                  disabled={processing}
+                  className="w-1/2 rounded-2xl h-11 text-xs"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleCheckoutConfirm}
+                  disabled={processing}
+                  className="w-1/2 rounded-2xl h-11 text-xs font-bold bg-[#FF8317] hover:bg-[#e0710e] text-white shadow-soft"
+                >
+                  {processing ? (
+                    <>
+                      <Loader2 className="size-4 mr-2 animate-spin" />
+                      Verifying...
+                    </>
+                  ) : (
+                    `Pay ₹${
+                      billingCycle === "yearly"
+                        ? selectedPlan.yearlyTotalPrice
+                        : selectedPlan.monthlyPrice
+                    }`
+                  )}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}

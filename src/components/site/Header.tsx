@@ -23,6 +23,7 @@ import {
   LogOut,
   Sparkles,
   BookOpen,
+  Crown,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -83,6 +84,7 @@ export function Header() {
     { to: "/colleges", label: t("nav.colleges"), icon: <GraduationCap className="size-4" /> },
     { to: "/exams", label: t("nav.exams"), icon: <BellRing className="size-4" /> },
     { to: "/scholarships", label: "Scholarships", icon: <Award className="size-4" /> },
+    { to: "/pricing", label: "Pricing", icon: <Crown className="size-4 text-[#FF8317]" /> },
   ];
 
   const secondaryLinks = [
