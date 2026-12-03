@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://careerspathindia.netlify.app/sitemap.xml
