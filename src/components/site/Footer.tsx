@@ -1,4 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { useFreeAccessCampaign } from "@/lib/campaign/campaign";
+import { useI18n } from "@/lib/i18n";
+import { LanguageChips } from "./LanguageSwitcher";
 import {
   Compass,
   Mail,
@@ -11,6 +14,9 @@ import {
 } from "lucide-react";
 
 export function Footer() {
+  const { t } = useI18n();
+  const { data: campaign } = useFreeAccessCampaign();
+  const isFreeCampaignActive = campaign?.isFreeAccessActive === true;
   return (
     <footer className="mt-20 border-t border-[#EEE8DF] dark:border-border/60 bg-[#FFFCF7] dark:bg-background">
       {/* Main Footer Directory */}
@@ -28,12 +34,14 @@ export function Footer() {
             </Link>
 
             <p className="text-[13px] leading-relaxed text-[#70738A] dark:text-muted-foreground max-w-[350px]">
-              India's comprehensive career roadmap, college discovery, and entrance exam platform. Built for students from Class 10 to graduation.
+              {t("footer.about")}
             </p>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#EEE8DF] dark:border-border/60 bg-[#F7F3EB]/60 dark:bg-muted/30 px-3.5 py-1.5 text-xs text-[#70738A] dark:text-muted-foreground">
-              <span className="size-2 rounded-full bg-[#10B981] shrink-0" />
-              <span>Languages: English · हिन्दी · मराठी</span>
+            <div className="space-y-1.5 pt-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#70738A] dark:text-muted-foreground">
+                {t("hero.readInLanguage")}
+              </div>
+              <LanguageChips compact />
             </div>
           </div>
 
@@ -129,6 +137,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/careers/compare"
+                  search={{ slugs: "" }}
                   className="hover:text-[#FF8317] dark:hover:text-[#FF8317] transition-colors inline-block"
                 >
                   Career Comparison Tool
@@ -136,10 +145,18 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to="/exams"
+                  to="/deadlines"
                   className="hover:text-[#FF8317] dark:hover:text-[#FF8317] transition-colors inline-block"
                 >
                   Live Exam Alerts & Deadlines
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/alert-preferences"
+                  className="hover:text-[#FF8317] dark:hover:text-[#FF8317] transition-colors inline-block"
+                >
+                  WhatsApp Alert Preferences
                 </Link>
               </li>
             </ul>
@@ -219,13 +236,17 @@ export function Footer() {
             >
               Contact Us
             </Link>
-            <span className="text-[#EEE8DF] dark:text-border">•</span>
-            <Link
-              to="/pricing"
-              className="hover:text-[#202033] dark:hover:text-foreground transition-colors"
-            >
-              Pricing
-            </Link>
+            {!isFreeCampaignActive && (
+              <>
+                <span className="text-[#EEE8DF] dark:text-border">•</span>
+                <Link
+                  to="/pricing"
+                  className="hover:text-[#202033] dark:hover:text-foreground transition-colors"
+                >
+                  Pricing
+                </Link>
+              </>
+            )}
             <span className="text-[#EEE8DF] dark:text-border">•</span>
             <Link
               to="/privacy-policy"

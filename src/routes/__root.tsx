@@ -14,7 +14,12 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
-import { AuthProvider } from "@/lib/auth";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { PersonalizationProvider } from "@/lib/personalization";
+import {
+  trackFreeCampaignUsage,
+  useFreeAccessCampaign,
+} from "@/lib/campaign/campaign";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
@@ -158,13 +163,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
-        },
-      ],
-      scripts: [
-        {
-          src: "https://checkout.razorpay.com/v1/checkout.js",
-          async: true,
+          href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
         },
       ],
     }),
@@ -212,8 +211,10 @@ function RootComponent() {
       <ThemeProvider>
         <I18nProvider>
           <AuthProvider>
+            <PersonalizationProvider>
               <SiteLayout />
               <Toaster richColors position="top-center" />
+            </PersonalizationProvider>
           </AuthProvider>
         </I18nProvider>
       </ThemeProvider>
@@ -225,8 +226,16 @@ function SiteLayout() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
+  const { user } = useAuth();
   const { isAdmin } = useAdminAccess();
   const maintenance = useSiteMaintenance();
+  const campaign = useFreeAccessCampaign();
+
+  useEffect(() => {
+    if (user?.id && campaign.data?.isFreeAccessActive) {
+      void trackFreeCampaignUsage(user.id);
+    }
+  }, [user?.id, campaign.data?.isFreeAccessActive]);
 
   const isAuthOrAdmin =
     pathname === "/auth" || pathname.startsWith("/admin");

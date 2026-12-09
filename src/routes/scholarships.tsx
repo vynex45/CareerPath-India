@@ -3,6 +3,20 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LOCAL_SCHOLARSHIPS, type ScholarshipListing } from "@/data/scholarships";
+import {
+  INCOME_BRACKETS,
+  INDIA_STATES_AND_UTS,
+  RESERVATION_CATEGORIES,
+  findIndiaState,
+  type IncomeBracket,
+  type ReservationCategory,
+} from "@/data/india";
+import { usePersonalization } from "@/lib/personalization";
+import { useI18n } from "@/lib/i18n";
+import {
+  filterScholarships,
+  isScholarshipEligibleForUser,
+} from "@/lib/filters";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,6 +50,9 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/scholarships")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    state: typeof search.state === "string" ? search.state : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Scholarships in India 2026–2027 — CareerPath India" },
@@ -59,10 +76,31 @@ function todayInIndia() {
 }
 
 export function ScholarshipsPage() {
+  const { state: searchState } = Route.useSearch();
+  const { t } = useI18n();
+  const {
+    prefs,
+    selectedStateObj,
+    setStateSlug,
+    setCategory,
+    setPwd,
+    setIncomeBracket,
+  } = usePersonalization();
+
   const [q, setQ] = useState("");
   const [sector, setSector] = useState<"all" | "government" | "private">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
+  const [onlyEligible, setOnlyEligible] = useState(false);
   const [selectedScholarship, setSelectedScholarship] = useState<ScholarshipListing | null>(null);
+
+  useEffect(() => {
+    if (searchState) {
+      const matched = findIndiaState(searchState);
+      if (matched && matched.slug !== prefs.state) {
+        setStateSlug(matched.slug);
+      }
+    }
+  }, [searchState, prefs.state, setStateSlug]);
 
   const today = todayInIndia();
   const queryClient = useQueryClient();
@@ -148,23 +186,29 @@ export function ScholarshipsPage() {
   }, [data]);
 
   const filtered = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return data.filter((r) => {
-      if (sector !== "all" && r.sector !== sector) return false;
-      if (categoryFilter !== "ALL" && r.category !== categoryFilter) return false;
-      if (r.deadline && r.deadline < today) {
-        return false;
-      }
-      if (!s) return true;
-      return (
-        r.name?.toLowerCase().includes(s) ||
-        r.provider?.toLowerCase().includes(s) ||
-        r.category?.toLowerCase().includes(s) ||
-        r.class_level?.toLowerCase().includes(s) ||
-        r.state?.toLowerCase().includes(s)
-      );
+    return filterScholarships(data, {
+      q,
+      sector,
+      categoryFilter,
+      stateSlug: prefs.state,
+      reservationCategory: prefs.category,
+      pwd: prefs.pwd,
+      incomeBracket: prefs.incomeBracket,
+      onlyEligible,
+      today,
     });
-  }, [data, q, sector, categoryFilter, today]);
+  }, [
+    data,
+    q,
+    sector,
+    categoryFilter,
+    prefs.state,
+    prefs.category,
+    prefs.pwd,
+    prefs.incomeBracket,
+    onlyEligible,
+    today,
+  ]);
 
   // Statistics
   const govtCount = data.filter((s) => s.sector === "government").length;
@@ -300,6 +344,75 @@ export function ScholarshipsPage() {
             </div>
           </div>
 
+          {/* State, Category, PwD & Income Eligibility Filter Row */}
+          <div className="mt-4 grid gap-2.5 border-t border-border/40 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+            <select
+              aria-label={t("personalize.stateLabel")}
+              value={prefs.state}
+              onChange={(e) => setStateSlug(e.target.value)}
+              className="h-9 rounded-xl border border-input bg-background px-3 text-xs text-foreground"
+            >
+              <option value="all">{t("personalize.allStates")}</option>
+              {INDIA_STATES_AND_UTS.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label={t("personalize.categoryLabel")}
+              value={prefs.category}
+              onChange={(e) => setCategory(e.target.value as ReservationCategory)}
+              className="h-9 rounded-xl border border-input bg-background px-3 text-xs text-foreground"
+            >
+              {RESERVATION_CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label={t("personalize.incomeLabel")}
+              value={prefs.incomeBracket}
+              onChange={(e) => setIncomeBracket(e.target.value as IncomeBracket)}
+              className="h-9 rounded-xl border border-input bg-background px-3 text-xs text-foreground"
+            >
+              {INCOME_BRACKETS.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setPwd(!prefs.pwd)}
+              aria-pressed={prefs.pwd}
+              className={`h-9 rounded-xl border px-3 text-xs font-semibold transition ${
+                prefs.pwd
+                  ? "border-[#FF8317] bg-[#FF8317]/15 text-[#FF8317]"
+                  : "border-input bg-background text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              PwD Category {prefs.pwd ? "✓" : ""}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOnlyEligible((v) => !v)}
+              aria-pressed={onlyEligible}
+              className={`h-9 rounded-xl border px-3 text-xs font-semibold transition ${
+                onlyEligible
+                  ? "border-emerald-600 bg-emerald-600 text-white"
+                  : "border-input bg-background text-foreground hover:border-emerald-600/50"
+              }`}
+            >
+              {t("scholarship.eligibleBadge")} Only {onlyEligible ? "✓" : ""}
+            </button>
+          </div>
+
           {/* Category Filter Pills */}
           {categories.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border/40 pt-3">
@@ -410,6 +523,12 @@ export function ScholarshipsPage() {
                 : null;
 
               const isUrgent = days !== null && days <= 15;
+              const eligibilityCheck = isScholarshipEligibleForUser(s, {
+                stateSlug: prefs.state,
+                category: prefs.category,
+                pwd: prefs.pwd,
+                incomeBracket: prefs.incomeBracket,
+              });
 
               return (
                 <div
@@ -418,13 +537,25 @@ export function ScholarshipsPage() {
                 >
                   <div>
                     {/* Top Meta Bar */}
-                    <div className="flex items-start justify-between gap-2">
-                      <Badge
-                        variant="outline"
-                        className="rounded-full border-primary/20 bg-primary/5 px-2.5 py-0.5 text-[11px] font-semibold text-primary"
-                      >
-                        {s.category || "General"}
-                      </Badge>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge
+                          variant="outline"
+                          className="rounded-full border-primary/20 bg-primary/5 px-2.5 py-0.5 text-[11px] font-semibold text-primary"
+                        >
+                          {s.category || "General"}
+                        </Badge>
+                        {eligibilityCheck.eligible && (
+                          <Badge className="rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[10px] font-bold">
+                            ✓ {t("scholarship.eligibleBadge")}
+                          </Badge>
+                        )}
+                        {s.isSample && (
+                          <Badge variant="outline" className="rounded-full text-[10px] border-amber-500/40 text-amber-700 dark:text-amber-300">
+                            {t("cutoff.sampleBadge")}
+                          </Badge>
+                        )}
+                      </div>
 
                       <Badge
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${
@@ -494,6 +625,24 @@ export function ScholarshipsPage() {
                           </span>
                         )}
                       </div>
+
+                      {/* Data provenance & disclaimer */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-2 text-[10px] text-muted-foreground">
+                        <span>
+                          {t("cutoff.lastUpdated")}: {s.lastUpdated || "2026-10-31"}
+                        </span>
+                        <a
+                          href={s.sourceUrl || s.apply_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-primary hover:underline"
+                        >
+                          Official Source ↗
+                        </a>
+                      </div>
+                      <p className="text-[10px] text-amber-700 dark:text-amber-300">
+                        {t("cutoff.disclaimer")}
+                      </p>
                     </div>
                   </div>
 

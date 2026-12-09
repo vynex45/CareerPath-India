@@ -3,6 +3,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LOCAL_GOVT_JOBS, type GovtJobListing } from "@/data/govt-jobs";
+import { INDIA_STATES_AND_UTS, findIndiaState } from "@/data/india";
+import { usePersonalization } from "@/lib/personalization";
+import { useI18n } from "@/lib/i18n";
+import { filterGovtJobs } from "@/lib/filters";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,6 +44,9 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/govt-jobs")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    state: typeof search.state === "string" ? search.state : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Latest Sarkari Naukri & Government Jobs 2026–2027 — CareerPath India" },
@@ -63,9 +70,21 @@ function todayInIndia() {
 }
 
 export function JobsPage() {
+  const { state: searchState } = Route.useSearch();
+  const { t } = useI18n();
+  const { prefs, setStateSlug } = usePersonalization();
   const [q, setQ] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [selectedJob, setSelectedJob] = useState<GovtJobListing | null>(null);
+
+  useEffect(() => {
+    if (searchState) {
+      const matched = findIndiaState(searchState);
+      if (matched && matched.slug !== prefs.state) {
+        setStateSlug(matched.slug);
+      }
+    }
+  }, [searchState, prefs.state, setStateSlug]);
 
   const today = todayInIndia();
   const queryClient = useQueryClient();
@@ -144,23 +163,13 @@ export function JobsPage() {
   }, [data]);
 
   const filtered = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return data.filter((r) => {
-      if (selectedCategory !== "ALL" && r.category !== selectedCategory) return false;
-      if (r.last_date && r.last_date < today) {
-        return false;
-      }
-      if (!s) return true;
-      return (
-        r.title?.toLowerCase().includes(s) ||
-        r.organization?.toLowerCase().includes(s) ||
-        r.category?.toLowerCase().includes(s) ||
-        r.qualification?.toLowerCase().includes(s) ||
-        r.location?.toLowerCase().includes(s) ||
-        (r.tags && r.tags.some((t) => t.toLowerCase().includes(s)))
-      );
+    return filterGovtJobs(data, {
+      q,
+      selectedCategory,
+      stateSlug: prefs.state,
+      today,
     });
-  }, [data, q, selectedCategory, today]);
+  }, [data, q, selectedCategory, prefs.state, today]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-cream/30 to-background">
@@ -323,16 +332,30 @@ export function JobsPage() {
               )}
             </div>
 
-            <div className="flex items-center gap-3 text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
+              <select
+                aria-label={t("personalize.stateLabel")}
+                value={prefs.state}
+                onChange={(e) => setStateSlug(e.target.value)}
+                className="h-8 rounded-full border border-input bg-background px-3 text-xs text-foreground"
+              >
+                <option value="all">{t("personalize.allStates")}</option>
+                {INDIA_STATES_AND_UTS.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
               <span>
                 Showing <strong className="text-foreground">{filtered.length}</strong> of {data.length} openings
               </span>
-              {(q || selectedCategory !== "ALL") && (
+              {(q || selectedCategory !== "ALL" || prefs.state !== "all") && (
                 <button
                   type="button"
                   onClick={() => {
                     setQ("");
                     setSelectedCategory("ALL");
+                    setStateSlug("all");
                   }}
                   className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                 >

@@ -36,6 +36,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { LaunchRibbonAdminCard } from "@/components/admin/LaunchRibbonAdminCard";
 import { AdSettingsAdminCard } from "@/components/admin/AdSettingsAdminCard";
+import { FreeCampaignAdminCard } from "@/components/admin/FreeCampaignAdminCard";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -602,6 +603,11 @@ function AdminHomePage() {
             </Button>
           </div>
         </div>
+      </section>
+
+      {/* 3-Month Free Access Campaign Management Section */}
+      <section aria-label="3-Month Free Access Campaign" className="mt-8">
+        <FreeCampaignAdminCard />
       </section>
 
       {/* Homepage Launch Ribbon Management Section */}

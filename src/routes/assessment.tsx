@@ -10,7 +10,11 @@ import { recommendCareers } from "@/lib/ai/career.functions";
 import { createQuickCareerMatches } from "@/lib/career-recommendations";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
-import { recordUsage, getSubscription } from "@/lib/subscriptions/subscription-store";
+import {
+  trackFreeCampaignUsage,
+  useFreeAccessCampaign,
+} from "@/lib/campaign/campaign";
+import { recordUsage } from "@/lib/subscriptions/subscription-store";
 import { toast } from "sonner";
 import {
   Sparkles,
@@ -133,6 +137,8 @@ const SAMPLE_PROFILE = {
 function AssessmentPage() {
   const { lang } = useI18n();
   const { user } = useAuth();
+  const { data: campaign } = useFreeAccessCampaign();
+  const isFreeCampaignActive = campaign?.isFreeAccessActive === true;
   const navigate = useNavigate();
   const recommend = useServerFn(recommendCareers);
   const [loading, setLoading] = useState(false);
@@ -202,7 +208,11 @@ function AssessmentPage() {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const usage = recordUsage(user?.id || "guest", "assessment");
+    const usage = recordUsage(
+      user?.id || "guest",
+      "assessment",
+      isFreeCampaignActive,
+    );
     if (!usage.allowed) {
       toast.error(
         "You have reached your monthly AI Assessment quota on your current plan.",
@@ -218,6 +228,9 @@ function AssessmentPage() {
         }
       );
       return;
+    }
+    if (isFreeCampaignActive && user?.id) {
+      void trackFreeCampaignUsage(user.id);
     }
     setLoading(true);
     const profile = { ...form, language: lang };

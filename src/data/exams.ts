@@ -5,6 +5,7 @@ export type Exam = {
   name: Localized;
   conducting: string;
   level: "School" | "UG" | "PG" | "Govt";
+  states?: string[];
   eligibility: Localized;
   pattern: Localized;
   syllabus: string[];
@@ -117,6 +118,7 @@ export const exams: Exam[] = [
     name: { en: "MHT CET", hi: "MHT CET", mr: "MHT CET" },
     conducting: "State CET Cell, Maharashtra",
     level: "UG",
+    states: ["Maharashtra"],
     eligibility: {
       en: "Class 12 PCM / PCB.",
       hi: "PCM / PCB के साथ 12वीं।",

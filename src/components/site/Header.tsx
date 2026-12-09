@@ -3,9 +3,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
+import { useFreeAccessCampaign } from "@/lib/campaign/campaign";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 import { NotificationsBell } from "./NotificationsBell";
+import { NavbarPersonalizeControls } from "./PersonalizeControls";
 import { Button } from "@/components/ui/button";
 import {
   GraduationCap,
@@ -53,6 +55,8 @@ import {
 export function Header() {
   const { t } = useI18n();
   const { user } = useAuth();
+  const { data: campaign } = useFreeAccessCampaign();
+  const isFreeCampaignActive = campaign?.isFreeAccessActive === true;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -79,19 +83,22 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const primaryLinks = [
-    { to: "/assessment", label: "AI Assessment", icon: <Brain className="size-4 text-primary" /> },
+    { to: "/assessment", label: t("nav.assessment"), icon: <Brain className="size-4 text-primary" /> },
     { to: "/careers", label: t("nav.careers"), icon: <Briefcase className="size-4" /> },
     { to: "/colleges", label: t("nav.colleges"), icon: <GraduationCap className="size-4" /> },
     { to: "/exams", label: t("nav.exams"), icon: <BellRing className="size-4" /> },
-    { to: "/scholarships", label: "Scholarships", icon: <Award className="size-4" /> },
-    { to: "/pricing", label: "Pricing", icon: <Crown className="size-4 text-[#FF8317]" /> },
+    { to: "/scholarships", label: t("nav.scholarships"), icon: <Award className="size-4" /> },
+    ...(!isFreeCampaignActive
+      ? [{ to: "/pricing", label: "Pricing", icon: <Crown className="size-4 text-[#FF8317]" /> }]
+      : []),
   ];
 
   const secondaryLinks = [
-    { to: "/govt-jobs", label: "Govt Jobs", icon: <ShieldCheck className="size-4" /> },
-    { to: "/mentors", label: "Mentors", icon: <Users className="size-4" /> },
-    { to: "/community", label: "Community", icon: <MessageSquare className="size-4" /> },
-    { to: "/assessment-hub", label: "Quizzes", icon: <HelpCircle className="size-4" /> },
+    { to: "/deadlines", label: t("nav.deadlines"), icon: <BellRing className="size-4 text-[#FF8317]" /> },
+    { to: "/govt-jobs", label: t("nav.govtJobs"), icon: <ShieldCheck className="size-4" /> },
+    { to: "/mentors", label: t("nav.mentors"), icon: <Users className="size-4" /> },
+    { to: "/community", label: t("nav.community"), icon: <MessageSquare className="size-4" /> },
+    { to: "/assessment-hub", label: t("nav.quizzes"), icon: <HelpCircle className="size-4" /> },
   ];
 
   const allNavLinks = [...primaryLinks, ...secondaryLinks];
@@ -156,7 +163,7 @@ export function Header() {
                 type="button"
                 className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                More <ChevronDown className="size-3" />
+                {t("nav.more")} <ChevronDown className="size-3" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
@@ -174,6 +181,8 @@ export function Header() {
 
         {/* Right Action Toolbar */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <NavbarPersonalizeControls />
+
           {/* Quick utility controls (hidden on small mobile, visible in drawer) */}
           <div className="hidden sm:flex items-center gap-0.5">
             <LanguageSwitcher />
@@ -217,7 +226,7 @@ export function Header() {
             >
               <DialogTrigger asChild>
                 <Button size="sm" className="h-8 px-3 text-xs font-medium shadow-glow">
-                  Get Started
+                  {t("nav.signup")}
                 </Button>
               </DialogTrigger>
               <DialogContent

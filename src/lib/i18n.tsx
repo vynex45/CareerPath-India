@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   translations,
+  isSupportedLang,
   type Lang,
   type TranslationKey,
 } from "@/data/translations";
@@ -24,19 +25,27 @@ const LANG_KEY = "cp.lang";
 
 function detectInitial(): Lang {
   if (typeof window === "undefined") return "en";
-  const stored = window.localStorage.getItem(LANG_KEY) as Lang | null;
-  if (stored === "en" || stored === "hi" || stored === "mr") return stored;
-  const nav = (window.navigator.language || "en").toLowerCase();
-  if (nav.startsWith("mr")) return "mr";
-  if (nav.startsWith("hi")) return "hi";
+  const stored = window.localStorage.getItem(LANG_KEY);
+  if (isSupportedLang(stored)) return stored;
+  const nav = (window.navigator.language || "en").toLowerCase().split("-")[0];
+  if (isSupportedLang(nav)) return nav;
   return "en";
+}
+
+export function translateKey(lang: Lang, key: TranslationKey): string {
+  const dict = translations[lang];
+  return dict?.[key] ?? translations.en[key] ?? key;
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
 
   useEffect(() => {
-    setLangState(detectInitial());
+    const initial = detectInitial();
+    setLangState(initial);
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = initial;
+    }
   }, []);
 
   const setLang = (l: Lang) => {
@@ -49,7 +58,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     () => ({
       lang,
       setLang,
-      t: (key) => translations[lang][key] ?? translations.en[key] ?? key,
+      t: (key) => translateKey(lang, key),
     }),
     [lang],
   );
@@ -63,9 +72,10 @@ export function useI18n() {
   return ctx;
 }
 
-export function localized<T extends { en: string; hi: string; mr: string }>(
-  obj: T,
-  lang: Lang,
-): string {
-  return obj[lang] ?? obj.en;
+export function localized<
+  T extends { en: string; hi?: string; mr?: string } & Partial<
+    Record<Lang, string>
+  >,
+>(obj: T, lang: Lang): string {
+  return obj[lang] || obj.en;
 }

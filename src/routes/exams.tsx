@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { exams, type Exam } from "@/data/exams";
+import { INDIA_STATES_AND_UTS, findIndiaState } from "@/data/india";
 import { useI18n, localized } from "@/lib/i18n";
+import { usePersonalization } from "@/lib/personalization";
+import { filterExams } from "@/lib/filters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +39,9 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/exams")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    state: typeof search.state === "string" ? search.state : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Entrance Exams Directory 2026–2027 — CareerPath India" },
@@ -73,42 +79,31 @@ const LEVEL_STYLES: Record<string, { label: string; badge: string; border: strin
 };
 
 function ExamsPage() {
+  const { state: searchState } = Route.useSearch();
   const { t, lang } = useI18n();
+  const { prefs, setStateSlug } = usePersonalization();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<string>("ALL");
   const [selectedExam, setSelectedExam] = useState<Exam | null>(null);
 
+  useEffect(() => {
+    if (searchState) {
+      const matched = findIndiaState(searchState);
+      if (matched && matched.slug !== prefs.state) {
+        setStateSlug(matched.slug);
+      }
+    }
+  }, [searchState, prefs.state, setStateSlug]);
+
   // Filtered exams calculation
   const filteredExams = useMemo(() => {
-    return exams.filter((exam) => {
-      // Level filter
-      if (selectedLevel !== "ALL" && exam.level !== selectedLevel) {
-        return false;
-      }
-
-      // Search query filter
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const examName = localized(exam.name, lang).toLowerCase();
-        const desc = localized(exam.description, lang).toLowerCase();
-        const conducting = exam.conducting.toLowerCase();
-        const syllabusMatch = exam.syllabus.some((s) => s.toLowerCase().includes(query));
-        const patternMatch = localized(exam.pattern, lang).toLowerCase().includes(query);
-        const eligibilityMatch = localized(exam.eligibility, lang).toLowerCase().includes(query);
-
-        return (
-          examName.includes(query) ||
-          desc.includes(query) ||
-          conducting.includes(query) ||
-          syllabusMatch ||
-          patternMatch ||
-          eligibilityMatch
-        );
-      }
-
-      return true;
+    return filterExams(exams, {
+      q: searchQuery,
+      level: selectedLevel,
+      stateSlug: prefs.state,
+      lang,
     });
-  }, [searchQuery, selectedLevel, lang]);
+  }, [searchQuery, selectedLevel, prefs.state, lang]);
 
   // Statistics
   const ugCount = exams.filter((e) => e.level === "UG").length;
@@ -249,17 +244,33 @@ function ExamsPage() {
             </div>
           </div>
 
-          {/* Filter Status & Reset */}
+          {/* Filter Status & State Filter */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-3 text-xs text-muted-foreground">
-            <span>
-              Showing <strong className="text-foreground">{filteredExams.length}</strong> of {exams.length} entrance exams
-            </span>
-            {(searchQuery || selectedLevel !== "ALL") && (
+            <div className="flex flex-wrap items-center gap-3">
+              <span>
+                Showing <strong className="text-foreground">{filteredExams.length}</strong> of {exams.length} entrance exams
+              </span>
+              <select
+                aria-label={t("personalize.stateLabel")}
+                value={prefs.state}
+                onChange={(e) => setStateSlug(e.target.value)}
+                className="h-8 rounded-full border border-input bg-background px-3 text-xs text-foreground"
+              >
+                <option value="all">{t("personalize.allStates")}</option>
+                {INDIA_STATES_AND_UTS.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {(searchQuery || selectedLevel !== "ALL" || prefs.state !== "all") && (
               <button
                 type="button"
                 onClick={() => {
                   setSearchQuery("");
                   setSelectedLevel("ALL");
+                  setStateSlug("all");
                 }}
                 className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
               >

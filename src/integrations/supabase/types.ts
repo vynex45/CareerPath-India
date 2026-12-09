@@ -197,6 +197,60 @@ export type Database = {
         };
         Relationships: [];
       };
+      college_cutoffs: {
+        Row: {
+          category: string;
+          closing_value: string;
+          college_slug: string;
+          created_at: string;
+          exam: string;
+          id: string;
+          is_sample: boolean;
+          last_updated: string;
+          metric_label: string;
+          program: string;
+          pwd: boolean;
+          quota: string;
+          round: string;
+          source_url: string;
+          year: number;
+        };
+        Insert: {
+          category: string;
+          closing_value: string;
+          college_slug: string;
+          created_at?: string;
+          exam: string;
+          id?: string;
+          is_sample?: boolean;
+          last_updated?: string;
+          metric_label?: string;
+          program: string;
+          pwd?: boolean;
+          quota: string;
+          round: string;
+          source_url: string;
+          year: number;
+        };
+        Update: {
+          category?: string;
+          closing_value?: string;
+          college_slug?: string;
+          created_at?: string;
+          exam?: string;
+          id?: string;
+          is_sample?: boolean;
+          last_updated?: string;
+          metric_label?: string;
+          program?: string;
+          pwd?: boolean;
+          quota?: string;
+          round?: string;
+          source_url?: string;
+          year?: number;
+        };
+        Relationships: [];
+      };
       colleges: {
         Row: {
           avg_package_inr: string | null;
@@ -580,8 +634,13 @@ export type Database = {
           created_at: string;
           full_name: string | null;
           id: string;
+          income_bracket: string;
           interests: string[] | null;
+          is_pwd: boolean;
           language: string;
+          preferred_state: string | null;
+          quota_preference: string;
+          reservation_category: string;
           role: Database["public"]["Enums"]["user_role"];
           stream: string | null;
           student_class: string | null;
@@ -592,8 +651,13 @@ export type Database = {
           created_at?: string;
           full_name?: string | null;
           id: string;
+          income_bracket?: string;
           interests?: string[] | null;
+          is_pwd?: boolean;
           language?: string;
+          preferred_state?: string | null;
+          quota_preference?: string;
+          reservation_category?: string;
           role?: Database["public"]["Enums"]["user_role"];
           stream?: string | null;
           student_class?: string | null;
@@ -604,8 +668,13 @@ export type Database = {
           created_at?: string;
           full_name?: string | null;
           id?: string;
+          income_bracket?: string;
           interests?: string[] | null;
+          is_pwd?: boolean;
           language?: string;
+          preferred_state?: string | null;
+          quota_preference?: string;
+          reservation_category?: string;
           role?: Database["public"]["Enums"]["user_role"];
           stream?: string | null;
           student_class?: string | null;
@@ -702,19 +771,64 @@ export type Database = {
           id: boolean;
           maintenance_enabled: boolean;
           maintenance_message: string;
+          coming_soon_enabled: boolean;
+          coming_soon_title: string;
+          coming_soon_message: string;
+          coming_soon_launch_date: string | null;
+          free_campaign_enabled: boolean;
+          free_campaign_start_date: string;
+          free_campaign_end_date: string;
+          free_campaign_expired_message: string;
           updated_at: string;
         };
         Insert: {
           id?: boolean;
           maintenance_enabled?: boolean;
           maintenance_message?: string;
+          coming_soon_enabled?: boolean;
+          coming_soon_title?: string;
+          coming_soon_message?: string;
+          coming_soon_launch_date?: string | null;
+          free_campaign_enabled?: boolean;
+          free_campaign_start_date?: string;
+          free_campaign_end_date?: string;
+          free_campaign_expired_message?: string;
           updated_at?: string;
         };
         Update: {
           id?: boolean;
           maintenance_enabled?: boolean;
           maintenance_message?: string;
+          coming_soon_enabled?: boolean;
+          coming_soon_title?: string;
+          coming_soon_message?: string;
+          coming_soon_launch_date?: string | null;
+          free_campaign_enabled?: boolean;
+          free_campaign_start_date?: string;
+          free_campaign_end_date?: string;
+          free_campaign_expired_message?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      free_campaign_access_logs: {
+        Row: {
+          user_id: string;
+          first_accessed_at: string;
+          last_accessed_at: string;
+          access_count: number;
+        };
+        Insert: {
+          user_id: string;
+          first_accessed_at?: string;
+          last_accessed_at?: string;
+          access_count?: number;
+        };
+        Update: {
+          user_id?: string;
+          first_accessed_at?: string;
+          last_accessed_at?: string;
+          access_count?: number;
         };
         Relationships: [];
       };
@@ -814,6 +928,144 @@ export type Database = {
         };
         Relationships: [];
       };
+      deadline_reminders: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          dedupe_key: string;
+          due_date: string;
+          id: string;
+          item_id: string;
+          item_kind: string;
+          item_title: string;
+          last_error: string | null;
+          next_retry_at: string | null;
+          offset_days: number;
+          official_url: string;
+          phone_e164: string;
+          remind_at: string;
+          sent_at: string | null;
+          status: string;
+          subscription_id: string | null;
+          user_id: string | null;
+        };
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          dedupe_key: string;
+          due_date: string;
+          id?: string;
+          item_id: string;
+          item_kind: string;
+          item_title: string;
+          last_error?: string | null;
+          next_retry_at?: string | null;
+          offset_days: number;
+          official_url: string;
+          phone_e164: string;
+          remind_at: string;
+          sent_at?: string | null;
+          status?: string;
+          subscription_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          dedupe_key?: string;
+          due_date?: string;
+          id?: string;
+          item_id?: string;
+          item_kind?: string;
+          item_title?: string;
+          last_error?: string | null;
+          next_retry_at?: string | null;
+          offset_days?: number;
+          official_url?: string;
+          phone_e164?: string;
+          remind_at?: string;
+          sent_at?: string | null;
+          status?: string;
+          subscription_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      whatsapp_alert_subscriptions: {
+        Row: {
+          consent_at: string | null;
+          consent_given: boolean;
+          created_at: string;
+          default_offsets: number[];
+          id: string;
+          is_pwd: boolean;
+          is_verified: boolean;
+          phone_e164: string;
+          preferred_state: string | null;
+          reservation_category: string;
+          subscribed: boolean;
+          unsubscribed_at: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        Insert: {
+          consent_at?: string | null;
+          consent_given?: boolean;
+          created_at?: string;
+          default_offsets?: number[];
+          id?: string;
+          is_pwd?: boolean;
+          is_verified?: boolean;
+          phone_e164: string;
+          preferred_state?: string | null;
+          reservation_category?: string;
+          subscribed?: boolean;
+          unsubscribed_at?: string | null;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Update: {
+          consent_at?: string | null;
+          consent_given?: boolean;
+          created_at?: string;
+          default_offsets?: number[];
+          id?: string;
+          is_pwd?: boolean;
+          is_verified?: boolean;
+          phone_e164?: string;
+          preferred_state?: string | null;
+          reservation_category?: string;
+          subscribed?: boolean;
+          unsubscribed_at?: string | null;
+          updated_at?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      whatsapp_otp_challenges: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          expires_at: string;
+          otp_hash: string;
+          phone_e164: string;
+        };
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          expires_at: string;
+          otp_hash: string;
+          phone_e164: string;
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          expires_at?: string;
+          otp_hash?: string;
+          phone_e164?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -849,6 +1101,15 @@ export type Database = {
           _target_user_id: string;
         };
         Returns: boolean;
+      };
+      admin_get_campaign_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          total_registered_users: number;
+          new_users_during_campaign: number;
+          active_users_during_campaign: number;
+          tracked_campaign_users: number;
+        }[];
       };
     };
     Enums: {

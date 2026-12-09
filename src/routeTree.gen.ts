@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AlertPreferencesRouteImport } from './routes/alert-preferences'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AssessmentHubRouteImport } from './routes/assessment-hub'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -20,6 +21,7 @@ import { Route as CollegesRouteImport } from './routes/colleges'
 import { Route as ComingSoonRouteImport } from './routes/coming-soon'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeadlinesRouteImport } from './routes/deadlines'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GovtJobsRouteImport } from './routes/govt-jobs'
@@ -66,6 +68,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlertPreferencesRoute = AlertPreferencesRouteImport.update({
+  id: '/alert-preferences',
+  path: '/alert-preferences',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssessmentRoute = AssessmentRouteImport.update({
   id: '/assessment',
   path: '/assessment',
@@ -104,6 +111,11 @@ const CommunityRoute = CommunityRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeadlinesRoute = DeadlinesRouteImport.update({
+  id: '/deadlines',
+  path: '/deadlines',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExamsRoute = ExamsRouteImport.update({
@@ -272,6 +284,7 @@ const AuthenticatedAdminExamsExamIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/alert-preferences': typeof AlertPreferencesRoute
   '/assessment': typeof AssessmentRoute
   '/assessment-hub': typeof AssessmentHubRoute
   '/auth': typeof AuthRoute
@@ -280,6 +293,7 @@ export interface FileRoutesByFullPath {
   '/coming-soon': typeof ComingSoonRoute
   '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
+  '/deadlines': typeof DeadlinesRoute
   '/exams': typeof ExamsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/govt-jobs': typeof GovtJobsRoute
@@ -315,6 +329,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/alert-preferences': typeof AlertPreferencesRoute
   '/assessment': typeof AssessmentRoute
   '/assessment-hub': typeof AssessmentHubRoute
   '/auth': typeof AuthRoute
@@ -323,6 +338,7 @@ export interface FileRoutesByTo {
   '/coming-soon': typeof ComingSoonRoute
   '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
+  '/deadlines': typeof DeadlinesRoute
   '/exams': typeof ExamsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/govt-jobs': typeof GovtJobsRoute
@@ -360,6 +376,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/alert-preferences': typeof AlertPreferencesRoute
   '/assessment': typeof AssessmentRoute
   '/assessment-hub': typeof AssessmentHubRoute
   '/auth': typeof AuthRoute
@@ -368,6 +385,7 @@ export interface FileRoutesById {
   '/coming-soon': typeof ComingSoonRoute
   '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
+  '/deadlines': typeof DeadlinesRoute
   '/exams': typeof ExamsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/govt-jobs': typeof GovtJobsRoute
@@ -405,6 +423,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/alert-preferences'
     | '/assessment'
     | '/assessment-hub'
     | '/auth'
@@ -413,6 +432,7 @@ export interface FileRouteTypes {
     | '/coming-soon'
     | '/community'
     | '/contact'
+    | '/deadlines'
     | '/exams'
     | '/forgot-password'
     | '/govt-jobs'
@@ -448,6 +468,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/alert-preferences'
     | '/assessment'
     | '/assessment-hub'
     | '/auth'
@@ -456,6 +477,7 @@ export interface FileRouteTypes {
     | '/coming-soon'
     | '/community'
     | '/contact'
+    | '/deadlines'
     | '/exams'
     | '/forgot-password'
     | '/govt-jobs'
@@ -492,6 +514,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/alert-preferences'
     | '/assessment'
     | '/assessment-hub'
     | '/auth'
@@ -500,6 +523,7 @@ export interface FileRouteTypes {
     | '/coming-soon'
     | '/community'
     | '/contact'
+    | '/deadlines'
     | '/exams'
     | '/forgot-password'
     | '/govt-jobs'
@@ -537,6 +561,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AlertPreferencesRoute: typeof AlertPreferencesRoute
   AssessmentRoute: typeof AssessmentRoute
   AssessmentHubRoute: typeof AssessmentHubRoute
   AuthRoute: typeof AuthRoute
@@ -545,6 +570,7 @@ export interface RootRouteChildren {
   ComingSoonRoute: typeof ComingSoonRoute
   CommunityRoute: typeof CommunityRouteWithChildren
   ContactRoute: typeof ContactRoute
+  DeadlinesRoute: typeof DeadlinesRoute
   ExamsRoute: typeof ExamsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GovtJobsRoute: typeof GovtJobsRoute
@@ -586,6 +612,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alert-preferences': {
+      id: '/alert-preferences'
+      path: '/alert-preferences'
+      fullPath: '/alert-preferences'
+      preLoaderRoute: typeof AlertPreferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assessment': {
@@ -642,6 +675,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deadlines': {
+      id: '/deadlines'
+      path: '/deadlines'
+      fullPath: '/deadlines'
+      preLoaderRoute: typeof DeadlinesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/exams': {
@@ -947,6 +987,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AlertPreferencesRoute: AlertPreferencesRoute,
   AssessmentRoute: AssessmentRoute,
   AssessmentHubRoute: AssessmentHubRoute,
   AuthRoute: AuthRoute,
@@ -955,6 +996,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComingSoonRoute: ComingSoonRoute,
   CommunityRoute: CommunityRouteWithChildren,
   ContactRoute: ContactRoute,
+  DeadlinesRoute: DeadlinesRoute,
   ExamsRoute: ExamsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GovtJobsRoute: GovtJobsRoute,

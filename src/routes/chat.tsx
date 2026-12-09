@@ -5,6 +5,10 @@ import { chatReply } from "@/lib/ai/career.functions";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import {
+  trackFreeCampaignUsage,
+  useFreeAccessCampaign,
+} from "@/lib/campaign/campaign";
+import {
   getSubscription,
   recordUsage,
 } from "@/lib/subscriptions/subscription-store";
@@ -100,6 +104,8 @@ function renderMarkdown(text: string) {
 function ChatPage() {
   const { lang } = useI18n();
   const { user } = useAuth();
+  const { data: campaign } = useFreeAccessCampaign();
+  const isFreeCampaignActive = campaign?.isFreeAccessActive === true;
   const chat = useServerFn(chatReply);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -125,8 +131,12 @@ function ChatPage() {
     const content = (text ?? input).trim();
     if (!content || loading) return;
 
-    // Check subscription message usage limit
-    const usageCheck = recordUsage(user?.id || "guest", "counselor");
+    // Check subscription message usage limit (automatically bypassed during free campaign)
+    const usageCheck = recordUsage(
+      user?.id || "guest",
+      "counselor",
+      isFreeCampaignActive,
+    );
     if (!usageCheck.allowed) {
       toast.error(
         `You have reached your monthly message allowance on the ${currentPlan.name} plan.`,
@@ -151,6 +161,9 @@ function ChatPage() {
 
     // Refresh local sub state
     setSub(getSubscription(user?.id));
+    if (isFreeCampaignActive && user?.id) {
+      void trackFreeCampaignUsage(user.id);
+    }
 
     const next: Msg[] = [...messages, { role: "user", content }];
     setMessages(next);
@@ -209,25 +222,37 @@ function ChatPage() {
           </p>
         </div>
 
-        {/* Plan Quota Pill */}
-        <div className="rounded-2xl border border-border/70 bg-card p-3 shadow-2xs sm:text-right shrink-0">
-          <div className="flex sm:justify-end items-center gap-1.5 text-xs font-semibold text-foreground">
-            <Crown className="size-3.5 text-primary" />
-            <span>{currentPlan.name} Plan</span>
+        {/* Plan Quota Pill (Hidden/unlocked during Free Access Campaign) */}
+        {isFreeCampaignActive ? (
+          <div className="rounded-2xl border border-[#FF8317]/30 bg-gradient-to-r from-[#FFFCF7] to-[#FFF0F6] dark:from-card dark:to-pink-950/20 p-3 shadow-2xs sm:text-right shrink-0">
+            <div className="flex sm:justify-end items-center gap-1.5 text-xs font-semibold text-[#FF8317]">
+              <Sparkles className="size-3.5" />
+              <span>Unlimited Free Access</span>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              All AI Counselor features unlocked free
+            </p>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            {remainingMessages} of {sub.usage.counselorMessagesLimit} messages left this cycle
-          </p>
-          {sub.planId === "free" && (
-            <Link
-              to="/pricing"
-              className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
-            >
-              <Zap className="size-3" />
-              Upgrade for 250+ msgs
-            </Link>
-          )}
-        </div>
+        ) : (
+          <div className="rounded-2xl border border-border/70 bg-card p-3 shadow-2xs sm:text-right shrink-0">
+            <div className="flex sm:justify-end items-center gap-1.5 text-xs font-semibold text-foreground">
+              <Crown className="size-3.5 text-primary" />
+              <span>{currentPlan.name} Plan</span>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              {remainingMessages} of {sub.usage.counselorMessagesLimit} messages left this cycle
+            </p>
+            {sub.planId === "free" && (
+              <Link
+                to="/pricing"
+                className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
+              >
+                <Zap className="size-3" />
+                Upgrade for 250+ msgs
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Chat Messages Body */}

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
+import { useFreeAccessCampaign } from "@/lib/campaign/campaign";
 import { supabase } from "@/integrations/supabase/client";
 import { PRICING_PLANS } from "@/lib/subscriptions/plans";
 import {
@@ -57,12 +58,12 @@ export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
       {
-        title: "Pricing Plans — CareerPath India | Affordable Career & College Guidance",
+        title: "Access & Plans — CareerPath India | Career & College Guidance",
       },
       {
         name: "description",
         content:
-          "Transparent, affordable subscriptions built for Indian students from Class 10 to graduation. Start free or unlock personalized AI career roadmaps from ₹79/month.",
+          "Explore AI career assessments, 500+ career roadmaps, Indian colleges, entrance exams, and scholarships on CareerPath India.",
       },
     ],
   }),
@@ -72,6 +73,9 @@ export const Route = createFileRoute("/pricing")({
 export function PricingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { data: campaign } = useFreeAccessCampaign();
+  const isFreeCampaignActive = campaign?.isFreeAccessActive === true;
+  const isCampaignExpired = campaign?.isExpired === true;
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [currentPlanId, setCurrentPlanId] = useState<PlanTier>("free");
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
@@ -214,8 +218,114 @@ export function PricingPage() {
     }
   }
 
+  if (isFreeCampaignActive && campaign) {
+    const formattedEnd = new Date(campaign.config.endDate).toLocaleDateString(
+      "en-IN",
+      { day: "numeric", month: "long", year: "numeric" },
+    );
+    const unlockedFeatures = [
+      "Unlimited AI Career Assessments",
+      "500+ Career Explorer & Side-by-Side Comparison",
+      "College Directory & AI Rank Predictor",
+      "Entrance Exams & Live Updates",
+      "Scholarships & Government Jobs",
+      "Mentorship Resources & Student Community",
+      "Aptitude, RIASEC & Skills Quizzes",
+      "Personalized Career Roadmaps & Study Planner",
+      "Unlimited AI Career Counselor Chat",
+      "Dashboard & Progress Tracking",
+    ];
+
+    return (
+      <div className="min-h-screen bg-[#FFFCF7] dark:bg-background text-[#202033] dark:text-foreground py-12 sm:py-20 px-4">
+        <div className="container mx-auto max-w-4xl">
+          <div className="relative overflow-hidden rounded-3xl border-2 border-[#FF8317]/30 bg-gradient-to-br from-[#FFFCF7] via-[#FFF3E6] to-[#FFEBF3] dark:from-card dark:via-orange-950/25 dark:to-pink-950/25 p-7 sm:p-12 shadow-glow text-center">
+            <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF8317] to-pink-600 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs mb-5">
+              <Sparkles className="size-3.5" />
+              <span>No Payment Required • Free Until {formattedEnd}</span>
+            </div>
+
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
+              <span className="bg-gradient-to-r from-[#FF8317] via-rose-500 to-pink-600 bg-clip-text text-transparent">
+                🎉 3 MONTHS OF FREE ACCESS!
+              </span>
+            </h1>
+
+            <p className="mt-4 text-sm sm:text-base text-[#4A4C62] dark:text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              Explore your future without limits. All CareerPath India features are FREE for everyone for the next 3 months — no paid plans, no credit card, and no hidden charges.
+            </p>
+
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left max-w-2xl mx-auto">
+              {unlockedFeatures.map((feat) => (
+                <div
+                  key={feat}
+                  className="flex items-center gap-2.5 rounded-2xl border border-[#FF8317]/20 bg-white/80 dark:bg-card/80 px-4 py-3 text-xs sm:text-sm font-medium shadow-2xs"
+                >
+                  <Check className="size-4 text-emerald-600 shrink-0" />
+                  <span>{feat}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Button
+                asChild
+                size="lg"
+                className="h-12 rounded-2xl bg-gradient-to-r from-[#FF8317] via-rose-500 to-pink-600 hover:opacity-95 text-white font-bold px-7 text-sm shadow-glow"
+              >
+                <Link to="/assessment">
+                  Explore for Free →
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-12 rounded-2xl px-6 text-sm bg-white/80 dark:bg-card"
+              >
+                <Link to="/careers">
+                  Browse 500+ Careers
+                </Link>
+              </Button>
+              {user && (
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="lg"
+                  className="h-12 rounded-2xl px-6 text-sm"
+                >
+                  <Link to="/dashboard">
+                    Go to Dashboard
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#FFFCF7] dark:bg-background text-[#202033] dark:text-foreground">
+      {isCampaignExpired && campaign && (
+        <div className="border-b border-amber-500/30 bg-amber-50/90 dark:bg-amber-950/30 px-4 py-4">
+          <div className="container mx-auto max-w-5xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+            <div>
+              <span className="font-bold text-amber-900 dark:text-amber-200">
+                Free Access Campaign Ended:{" "}
+              </span>
+              <span className="text-amber-800 dark:text-amber-300">
+                {campaign.config.expiredMessage}
+              </span>
+            </div>
+            <Badge variant="outline" className="w-fit border-amber-600/40 text-amber-800 dark:text-amber-200 shrink-0">
+              No automatic charges
+            </Badge>
+          </div>
+        </div>
+      )}
+
       {/* Hero Header Section */}
       <section className="relative overflow-hidden pt-12 pb-16 md:pt-16 md:pb-20 border-b border-[#EEE8DF] dark:border-border/60">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(255,131,23,0.12),rgba(255,252,247,0))] dark:bg-none" />

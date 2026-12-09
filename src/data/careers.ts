@@ -1,6 +1,8 @@
 import type { Lang } from "./translations";
 
-export type Localized = Record<Lang, string>;
+export type Localized = { en: string; hi: string; mr: string } & Partial<
+  Record<Lang, string>
+>;
 
 export type CareerCategory =
   | "engineering"

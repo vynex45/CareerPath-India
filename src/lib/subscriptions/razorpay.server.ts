@@ -31,6 +31,11 @@ const DEFAULT_TEST_KEY_ID = "rzp_test_1DP5mmOlF5G5ag";
 export const createRazorpayOrder = createServerFn({ method: "POST" })
   .validator((d: unknown) => CreateOrderInput.parse(d))
   .handler(async ({ data }) => {
+    const { assertServerPaidCheckoutAllowed } = await import(
+      "@/lib/campaign/campaign.server"
+    );
+    await assertServerPaidCheckoutAllowed();
+
     const plan = getPlan(data.planId);
     if (data.planId === "free") {
       throw new Error("Free plan does not require a payment order.");
@@ -109,6 +114,11 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
 export const verifyRazorpayPayment = createServerFn({ method: "POST" })
   .validator((d: unknown) => VerifyPaymentInput.parse(d))
   .handler(async ({ data }) => {
+    const { assertServerPaidCheckoutAllowed } = await import(
+      "@/lib/campaign/campaign.server"
+    );
+    await assertServerPaidCheckoutAllowed();
+
     const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
 
     // When Razorpay secret and signature are present, verify HMAC SHA256

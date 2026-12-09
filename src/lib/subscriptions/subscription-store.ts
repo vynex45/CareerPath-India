@@ -1,8 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
+import { isFreeCampaignActiveSync } from "@/lib/campaign/campaign";
 import {
   BillingCycle,
   PaymentRecord,
   PlanTier,
+  PricingPlan,
   UserSubscription,
 } from "./types";
 import { getPlan } from "./plans";
@@ -197,8 +199,15 @@ export function savePaymentRecord(payment: PaymentRecord): void {
 
 export function recordUsage(
   userId: string,
-  kind: "assessment" | "counselor" | "report"
+  kind: "assessment" | "counselor" | "report",
+  freeAccessActive: boolean = isFreeCampaignActiveSync(),
 ): { allowed: boolean; remaining: number } {
+  // Bypass paid usage limits during the 3-Month Free Access Campaign
+  // without mutating or deleting the user's stored subscription quotas.
+  if (freeAccessActive) {
+    return { allowed: true, remaining: 9999 };
+  }
+
   const sub = getSubscription(userId);
   const plan = getPlan(sub.planId);
 
@@ -240,8 +249,12 @@ export function recordUsage(
 
 export function canAccessFeature(
   userId: string,
-  feature: keyof PricingPlan["limits"]
+  feature: keyof PricingPlan["limits"],
+  freeAccessActive: boolean = isFreeCampaignActiveSync(),
 ): boolean {
+  if (freeAccessActive) {
+    return true;
+  }
   const sub = getSubscription(userId);
   const plan = getPlan(sub.planId);
   const val = plan.limits[feature];

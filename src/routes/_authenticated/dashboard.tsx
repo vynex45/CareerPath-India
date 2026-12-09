@@ -48,6 +48,7 @@ import {
 import { getPlan } from "@/lib/subscriptions/plans";
 import { downloadInvoice } from "@/lib/subscriptions/invoice";
 import type { UserSubscription, PaymentRecord } from "@/lib/subscriptions/types";
+import { useFreeAccessCampaign } from "@/lib/campaign/campaign";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -90,6 +91,9 @@ const TASK_SUGGESTIONS = [
 function DashboardPage() {
   const { t, lang } = useI18n();
   const { user } = useAuth();
+  const { data: campaign } = useFreeAccessCampaign();
+  const isFreeCampaignActive = campaign?.isFreeAccessActive === true;
+  const isCampaignExpired = campaign?.isExpired === true;
   const [profile, setProfile] = useState<Profile>({
     full_name: "",
     student_class: "",
@@ -277,12 +281,14 @@ function DashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button asChild variant="outline" size="sm" className="rounded-xl gap-2 shadow-2xs border-primary/30">
-                <Link to="/pricing">
-                  <Crown className="size-4 text-primary" />
-                  <span>Plan: {currentPlan.name}</span>
-                </Link>
-              </Button>
+              {!isFreeCampaignActive && (
+                <Button asChild variant="outline" size="sm" className="rounded-xl gap-2 shadow-2xs border-primary/30">
+                  <Link to="/pricing">
+                    <Crown className="size-4 text-primary" />
+                    <span>Plan: {currentPlan.name}</span>
+                  </Link>
+                </Button>
+              )}
               <Button asChild size="sm" className="rounded-xl gap-2 shadow-xs">
                 <Link to="/assessment">
                   <Sparkles className="size-4" />
@@ -795,313 +801,495 @@ function DashboardPage() {
           </div>
         </div>
 
-        {/* Subscription & Billing Section */}
+        {/* Membership / Free Access & Preserved Billing History Section */}
         <section id="billing" className="rounded-3xl border border-border/70 bg-card p-6 sm:p-8 shadow-soft">
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/60">
-            <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-2xl bg-amber-500/10 text-amber-600">
-                <Crown className="size-5" />
-              </span>
-              <div>
-                <h2 className="font-display text-lg font-bold text-foreground">
-                  Subscription & Billing
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  Manage your CareerPath membership, AI feature limits, and tax invoices
-                </p>
-              </div>
-            </div>
-
-            <Button asChild size="sm" className="rounded-xl gap-1.5 shadow-xs">
-              <Link to="/pricing">
-                <Zap className="size-3.5" />
-                <span>{subscription.planId === "free" ? "Upgrade to Premium" : "View All Plans"}</span>
-              </Link>
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Current Plan Overview Card */}
-            <div className="lg:col-span-6 rounded-2xl border border-border/70 bg-gradient-to-br from-peach/20 via-card to-card p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Current Membership
+          {isFreeCampaignActive && campaign ? (
+            <>
+              <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/60">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 place-items-center rounded-2xl bg-gradient-to-br from-[#FF8317]/20 to-pink-500/20 text-[#FF8317]">
+                    <Sparkles className="size-5" />
                   </span>
-                  <Badge
-                    variant={subscription.cancelAtPeriodEnd ? "outline" : "default"}
-                    className={
-                      subscription.cancelAtPeriodEnd
-                        ? "border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/30 text-xs"
-                        : "bg-emerald-600 text-white text-xs"
-                    }
-                  >
-                    {subscription.cancelAtPeriodEnd ? "Cancels at period end" : "Active"}
-                  </Badge>
-                </div>
-
-                <div className="mt-3">
-                  <h3 className="font-display text-2xl font-bold text-foreground flex items-center gap-2">
-                    <span>{currentPlan.name} Plan</span>
-                    {currentPlan.popular && (
-                      <span className="rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                        Most Popular
-                      </span>
-                    )}
-                  </h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {currentPlan.tagline}
-                  </p>
-                </div>
-
-                <div className="mt-5 space-y-2 text-xs border-t border-border/60 pt-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Rate:</span>
-                    <span className="font-semibold text-foreground">
-                      {subscription.planId === "free"
-                        ? "₹0 / Free Explorer"
-                        : subscription.billingCycle === "yearly"
-                          ? `₹${currentPlan.yearlyTotalPrice} / year (₹${currentPlan.yearlyMonthlyEquivalent}/mo)`
-                          : `₹${currentPlan.monthlyPrice} / month`}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Billing Cycle:</span>
-                    <span className="font-medium text-foreground capitalize">
-                      {subscription.billingCycle}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">
-                      {subscription.cancelAtPeriodEnd ? "Access Expires On:" : "Next Renewal Date:"}
-                    </span>
-                    <span className="font-semibold text-foreground">
-                      {new Date(subscription.renewalDate).toLocaleDateString("en-IN", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-border/60 flex flex-wrap items-center gap-3">
-                <Button asChild size="sm" className="rounded-xl text-xs h-9">
-                  <Link to="/pricing">
-                    <Zap className="size-3.5 mr-1.5" />
-                    Change / Upgrade Plan
-                  </Link>
-                </Button>
-
-                {subscription.planId !== "free" && (
-                  <>
-                    {subscription.cancelAtPeriodEnd ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleReactivateSub}
-                        className="rounded-xl text-xs h-9"
-                      >
-                        <RotateCcw className="size-3.5 mr-1.5" />
-                        Reactivate Auto-Renew
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleCancelSub}
-                        className="rounded-xl text-xs h-9 text-muted-foreground hover:text-destructive"
-                      >
-                        Cancel Renewal
-                      </Button>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* AI Quotas & Feature Access Card */}
-            <div className="lg:col-span-6 rounded-2xl border border-border/70 bg-card p-6 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-4">
-                  Monthly AI Feature Quotas
-                </span>
-
-                <div className="space-y-4">
-                  {/* Assessment meter */}
                   <div>
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-semibold text-foreground flex items-center gap-1.5">
-                        <Sparkles className="size-3.5 text-primary" />
-                        AI Career Assessments
-                      </span>
-                      <span className="text-muted-foreground font-medium">
-                        {subscription.usage.assessmentsUsed} of {subscription.usage.assessmentsLimit} used
-                      </span>
-                    </div>
-                    <Progress
-                      value={Math.min(
-                        100,
-                        (subscription.usage.assessmentsUsed /
-                          Math.max(1, subscription.usage.assessmentsLimit)) *
-                          100
-                      )}
-                      className="h-2 rounded-full"
-                    />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      {Math.max(
-                        0,
-                        subscription.usage.assessmentsLimit - subscription.usage.assessmentsUsed
-                      )}{" "}
-                      assessments remaining for this cycle. Resets monthly.
+                    <h2 className="font-display text-lg font-bold text-foreground">
+                      Platform Access & Benefits
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Complete free access to every CareerPath India feature for the next 3 months
                     </p>
                   </div>
-
-                  {/* Counselor message meter */}
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-semibold text-foreground flex items-center gap-1.5">
-                        <Compass className="size-3.5 text-indigo-500" />
-                        AI Career Counselor Messages
-                      </span>
-                      <span className="text-muted-foreground font-medium">
-                        {subscription.usage.counselorMessagesUsed} of{" "}
-                        {subscription.usage.counselorMessagesLimit} used
-                      </span>
-                    </div>
-                    <Progress
-                      value={Math.min(
-                        100,
-                        (subscription.usage.counselorMessagesUsed /
-                          Math.max(1, subscription.usage.counselorMessagesLimit)) *
-                          100
-                      )}
-                      className="h-2 rounded-full"
-                    />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      {Math.max(
-                        0,
-                        subscription.usage.counselorMessagesLimit -
-                          subscription.usage.counselorMessagesUsed
-                      )}{" "}
-                      messages remaining.
-                    </p>
-                  </div>
-
-                  {/* Feature checklist */}
-                  <div className="pt-2 border-t border-border/60 grid grid-cols-2 gap-2 text-[11px]">
-                    <div className="flex items-center gap-1.5 text-foreground">
-                      <ShieldCheck className="size-3.5 text-emerald-600" />
-                      <span>500+ Careers Catalog</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-foreground">
-                      <ShieldCheck className="size-3.5 text-emerald-600" />
-                      <span>Entrance Exam Updates</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-foreground">
-                      {currentPlan.limits.comparisonTool ? (
-                        <ShieldCheck className="size-3.5 text-emerald-600" />
-                      ) : (
-                        <AlertCircle className="size-3.5 text-muted-foreground" />
-                      )}
-                      <span>Career Comparison Tool</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-foreground">
-                      {currentPlan.limits.personalizedRoadmap ? (
-                        <ShieldCheck className="size-3.5 text-emerald-600" />
-                      ) : (
-                        <AlertCircle className="size-3.5 text-muted-foreground" />
-                      )}
-                      <span>Personalized Roadmap</span>
-                    </div>
-                  </div>
                 </div>
+
+                <Badge className="w-fit bg-gradient-to-r from-[#FF8317] to-pink-600 text-white text-xs px-3 py-1">
+                  Free Access Active ({campaign.daysRemaining}{" "}
+                  {campaign.daysRemaining === 1 ? "day" : "days"} left)
+                </Badge>
               </div>
 
-              <div className="mt-6 pt-3 border-t border-border/60">
-                <p className="text-[11px] text-muted-foreground">
-                  Need higher limits for competitive exams prep?{" "}
-                  <Link to="/pricing" className="text-primary font-semibold hover:underline">
-                    Upgrade to Plus or Pro →
-                  </Link>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Payment History & Tax Invoices */}
-          <div className="mt-8 pt-6 border-t border-border/60">
-            <h3 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
-              <CreditCard className="size-4 text-muted-foreground" />
-              <span>Payment History & Tax Invoices</span>
-            </h3>
-
-            {payments.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border/80 p-6 text-center bg-muted/20">
-                <p className="text-xs text-muted-foreground">
-                  No billing history recorded yet. When you upgrade to Starter, Plus, or Pro, your receipts and GST invoices will be available here.
-                </p>
-                <Button asChild size="sm" variant="outline" className="mt-3 rounded-xl text-xs h-8">
-                  <Link to="/pricing">Explore Subscription Plans</Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="overflow-x-auto rounded-xl border border-border/70">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-muted/40 border-b border-border/70 text-muted-foreground">
-                    <tr>
-                      <th className="p-3 font-semibold">Date</th>
-                      <th className="p-3 font-semibold">Invoice #</th>
-                      <th className="p-3 font-semibold">Plan</th>
-                      <th className="p-3 font-semibold">Billing Period</th>
-                      <th className="p-3 font-semibold">Amount</th>
-                      <th className="p-3 font-semibold">Status</th>
-                      <th className="p-3 font-semibold text-right">Invoice</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/60">
-                    {payments.map((p) => (
-                      <tr key={p.id} className="hover:bg-muted/30 transition-colors">
-                        <td className="p-3">
-                          {new Date(p.createdAt).toLocaleDateString("en-IN", {
-                            day: "2-digit",
-                            month: "short",
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-6 rounded-2xl border border-[#FF8317]/25 bg-gradient-to-br from-[#FFFCF7] via-[#FFF4E8] to-[#FFF0F6] dark:from-card dark:via-orange-950/20 dark:to-pink-950/20 p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#FF8317]">
+                        3-Month Free Access Campaign
+                      </span>
+                      <Badge className="bg-emerald-600 text-white text-xs">
+                        100% Unlocked
+                      </Badge>
+                    </div>
+                    <h3 className="mt-3 font-display text-2xl font-bold text-foreground">
+                      Full Platform Access (₹0)
+                    </h3>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                      All assessments, roadmaps, counselor chat, colleges, exams, scholarships, govt jobs, and quizzes are completely free — no payment or subscription required.
+                    </p>
+                    <div className="mt-5 space-y-2 text-xs border-t border-border/60 pt-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Campaign Ends:</span>
+                        <span className="font-semibold text-foreground">
+                          {new Date(campaign.config.endDate).toLocaleDateString("en-IN", {
                             year: "numeric",
+                            month: "long",
+                            day: "numeric",
                           })}
-                        </td>
-                        <td className="p-3 font-mono font-medium">{p.invoiceNumber}</td>
-                        <td className="p-3 font-semibold text-foreground">{p.planName}</td>
-                        <td className="p-3 capitalize">{p.billingCycle}</td>
-                        <td className="p-3 font-bold text-foreground">₹{p.amount}</td>
-                        <td className="p-3">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 uppercase">
-                            {p.status}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Charges:</span>
+                        <span className="font-semibold text-emerald-600">
+                          ₹0 • No automatic billing
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-border/60 flex flex-wrap gap-2">
+                    <Button asChild size="sm" className="rounded-xl text-xs h-9 bg-gradient-to-r from-[#FF8317] to-pink-600 text-white">
+                      <Link to="/assessment">
+                        <Sparkles className="size-3.5 mr-1.5" />
+                        Start AI Assessment
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm" className="rounded-xl text-xs h-9">
+                      <Link to="/chat">
+                        Open AI Counselor
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6 rounded-2xl border border-border/70 bg-card p-6 flex flex-col justify-between">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-4">
+                      All Features Unlocked For You
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                      {[
+                        "Unlimited AI Career Assessments",
+                        "Unlimited AI Counselor Chat",
+                        "500+ Careers & Comparison",
+                        "Personalized Career Roadmaps",
+                        "College Directory & Predictor",
+                        "Entrance Exams & Updates",
+                        "Scholarships & Govt Jobs",
+                        "Mentorship, Quizzes & Community",
+                      ].map((item) => (
+                        <div key={item} className="flex items-center gap-2 text-foreground">
+                          <ShieldCheck className="size-4 text-emerald-600 shrink-0" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-6 pt-3 border-t border-border/60 text-[11px] text-muted-foreground">
+                    Your saved items, study tasks, and account history remain safely preserved.
+                  </div>
+                </div>
+              </div>
+
+              {payments.length > 0 && (
+                <div className="mt-8 pt-6 border-t border-border/60">
+                  <h3 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
+                    <CreditCard className="size-4 text-muted-foreground" />
+                    <span>Past Payment History & Tax Invoices (Preserved)</span>
+                  </h3>
+                  <div className="overflow-x-auto rounded-xl border border-border/70">
+                    <table className="w-full text-xs text-left">
+                      <thead className="bg-muted/40 border-b border-border/70 text-muted-foreground">
+                        <tr>
+                          <th className="p-3 font-semibold">Date</th>
+                          <th className="p-3 font-semibold">Invoice #</th>
+                          <th className="p-3 font-semibold">Plan</th>
+                          <th className="p-3 font-semibold">Billing Period</th>
+                          <th className="p-3 font-semibold">Amount</th>
+                          <th className="p-3 font-semibold">Status</th>
+                          <th className="p-3 font-semibold text-right">Invoice</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/60">
+                        {payments.map((p) => (
+                          <tr key={p.id} className="hover:bg-muted/30 transition-colors">
+                            <td className="p-3">
+                              {new Date(p.createdAt).toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </td>
+                            <td className="p-3 font-mono font-medium">{p.invoiceNumber}</td>
+                            <td className="p-3 font-semibold text-foreground">{p.planName}</td>
+                            <td className="p-3 capitalize">{p.billingCycle}</td>
+                            <td className="p-3 font-bold text-foreground">₹{p.amount}</td>
+                            <td className="p-3">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 uppercase">
+                                {p.status}
+                              </span>
+                            </td>
+                            <td className="p-3 text-right">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  downloadInvoice(p, profile.full_name || undefined, user?.email || undefined)
+                                }
+                                className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary hover:bg-primary/10"
+                              >
+                                <Download className="size-3" />
+                                <span>Download</span>
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {isCampaignExpired && campaign && (
+                <div className="mb-6 rounded-2xl border border-amber-500/35 bg-amber-50/80 dark:bg-amber-950/25 p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">3-Month Free Access Campaign Ended</p>
+                    <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">
+                      {campaign.config.expiredMessage}
+                    </p>
+                  </div>
+                  <Button asChild size="sm" variant="outline" className="shrink-0 border-amber-600/40 text-xs">
+                    <Link to="/pricing">Choose a Plan</Link>
+                  </Button>
+                </div>
+              )}
+
+              <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/60">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 place-items-center rounded-2xl bg-amber-500/10 text-amber-600">
+                    <Crown className="size-5" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-foreground">
+                      Subscription & Billing
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Manage your CareerPath membership, AI feature limits, and tax invoices
+                    </p>
+                  </div>
+                </div>
+
+                <Button asChild size="sm" className="rounded-xl gap-1.5 shadow-xs">
+                  <Link to="/pricing">
+                    <Zap className="size-3.5" />
+                    <span>{subscription.planId === "free" ? "Upgrade to Premium" : "View All Plans"}</span>
+                  </Link>
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* Current Plan Overview Card */}
+                <div className="lg:col-span-6 rounded-2xl border border-border/70 bg-gradient-to-br from-peach/20 via-card to-card p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Current Membership
+                      </span>
+                      <Badge
+                        variant={subscription.cancelAtPeriodEnd ? "outline" : "default"}
+                        className={
+                          subscription.cancelAtPeriodEnd
+                            ? "border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/30 text-xs"
+                            : "bg-emerald-600 text-white text-xs"
+                        }
+                      >
+                        {subscription.cancelAtPeriodEnd ? "Cancels at period end" : "Active"}
+                      </Badge>
+                    </div>
+
+                    <div className="mt-3">
+                      <h3 className="font-display text-2xl font-bold text-foreground flex items-center gap-2">
+                        <span>{currentPlan.name} Plan</span>
+                        {currentPlan.popular && (
+                          <span className="rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                            Most Popular
                           </span>
-                        </td>
-                        <td className="p-3 text-right">
+                        )}
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {currentPlan.tagline}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 space-y-2 text-xs border-t border-border/60 pt-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Rate:</span>
+                        <span className="font-semibold text-foreground">
+                          {subscription.planId === "free"
+                            ? "₹0 / Free Explorer"
+                            : subscription.billingCycle === "yearly"
+                              ? `₹${currentPlan.yearlyTotalPrice} / year (₹${currentPlan.yearlyMonthlyEquivalent}/mo)`
+                              : `₹${currentPlan.monthlyPrice} / month`}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Billing Cycle:</span>
+                        <span className="font-medium text-foreground capitalize">
+                          {subscription.billingCycle}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">
+                          {subscription.cancelAtPeriodEnd ? "Access Expires On:" : "Next Renewal Date:"}
+                        </span>
+                        <span className="font-semibold text-foreground">
+                          {new Date(subscription.renewalDate).toLocaleDateString("en-IN", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-border/60 flex flex-wrap items-center gap-3">
+                    <Button asChild size="sm" className="rounded-xl text-xs h-9">
+                      <Link to="/pricing">
+                        <Zap className="size-3.5 mr-1.5" />
+                        Change / Upgrade Plan
+                      </Link>
+                    </Button>
+
+                    {subscription.planId !== "free" && (
+                      <>
+                        {subscription.cancelAtPeriodEnd ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleReactivateSub}
+                            className="rounded-xl text-xs h-9"
+                          >
+                            <RotateCcw className="size-3.5 mr-1.5" />
+                            Reactivate Auto-Renew
+                          </Button>
+                        ) : (
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() =>
-                              downloadInvoice(p, profile.full_name || undefined, user?.email || undefined)
-                            }
-                            className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary hover:bg-primary/10"
+                            onClick={handleCancelSub}
+                            className="rounded-xl text-xs h-9 text-muted-foreground hover:text-destructive"
                           >
-                            <Download className="size-3" />
-                            <span>Download</span>
+                            Cancel Renewal
                           </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* AI Quotas & Feature Access Card */}
+                <div className="lg:col-span-6 rounded-2xl border border-border/70 bg-card p-6 flex flex-col justify-between">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block mb-4">
+                      Monthly AI Feature Quotas
+                    </span>
+
+                    <div className="space-y-4">
+                      {/* Assessment meter */}
+                      <div>
+                        <div className="flex items-center justify-between text-xs mb-1.5">
+                          <span className="font-semibold text-foreground flex items-center gap-1.5">
+                            <Sparkles className="size-3.5 text-primary" />
+                            AI Career Assessments
+                          </span>
+                          <span className="text-muted-foreground font-medium">
+                            {subscription.usage.assessmentsUsed} of {subscription.usage.assessmentsLimit} used
+                          </span>
+                        </div>
+                        <Progress
+                          value={Math.min(
+                            100,
+                            (subscription.usage.assessmentsUsed /
+                              Math.max(1, subscription.usage.assessmentsLimit)) *
+                              100
+                          )}
+                          className="h-2 rounded-full"
+                        />
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          {Math.max(
+                            0,
+                            subscription.usage.assessmentsLimit - subscription.usage.assessmentsUsed
+                          )}{" "}
+                          assessments remaining for this cycle. Resets monthly.
+                        </p>
+                      </div>
+
+                      {/* Counselor message meter */}
+                      <div>
+                        <div className="flex items-center justify-between text-xs mb-1.5">
+                          <span className="font-semibold text-foreground flex items-center gap-1.5">
+                            <Compass className="size-3.5 text-indigo-500" />
+                            AI Career Counselor Messages
+                          </span>
+                          <span className="text-muted-foreground font-medium">
+                            {subscription.usage.counselorMessagesUsed} of{" "}
+                            {subscription.usage.counselorMessagesLimit} used
+                          </span>
+                        </div>
+                        <Progress
+                          value={Math.min(
+                            100,
+                            (subscription.usage.counselorMessagesUsed /
+                              Math.max(1, subscription.usage.counselorMessagesLimit)) *
+                              100
+                          )}
+                          className="h-2 rounded-full"
+                        />
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          {Math.max(
+                            0,
+                            subscription.usage.counselorMessagesLimit -
+                              subscription.usage.counselorMessagesUsed
+                          )}{" "}
+                          messages remaining.
+                        </p>
+                      </div>
+
+                      {/* Feature checklist */}
+                      <div className="pt-2 border-t border-border/60 grid grid-cols-2 gap-2 text-[11px]">
+                        <div className="flex items-center gap-1.5 text-foreground">
+                          <ShieldCheck className="size-3.5 text-emerald-600" />
+                          <span>500+ Careers Catalog</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-foreground">
+                          <ShieldCheck className="size-3.5 text-emerald-600" />
+                          <span>Entrance Exam Updates</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-foreground">
+                          {currentPlan.limits.comparisonTool ? (
+                            <ShieldCheck className="size-3.5 text-emerald-600" />
+                          ) : (
+                            <AlertCircle className="size-3.5 text-muted-foreground" />
+                          )}
+                          <span>Career Comparison Tool</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-foreground">
+                          {currentPlan.limits.personalizedRoadmap ? (
+                            <ShieldCheck className="size-3.5 text-emerald-600" />
+                          ) : (
+                            <AlertCircle className="size-3.5 text-muted-foreground" />
+                          )}
+                          <span>Personalized Roadmap</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-3 border-t border-border/60">
+                    <p className="text-[11px] text-muted-foreground">
+                      Need higher limits for competitive exams prep?{" "}
+                      <Link to="/pricing" className="text-primary font-semibold hover:underline">
+                        Upgrade to Plus or Pro →
+                      </Link>
+                    </p>
+                  </div>
+                </div>
               </div>
-            )}
-          </div>
+
+              {/* Payment History & Tax Invoices */}
+              <div className="mt-8 pt-6 border-t border-border/60">
+                <h3 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
+                  <CreditCard className="size-4 text-muted-foreground" />
+                  <span>Payment History & Tax Invoices</span>
+                </h3>
+
+                {payments.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-border/80 p-6 text-center bg-muted/20">
+                    <p className="text-xs text-muted-foreground">
+                      No billing history recorded yet. When you upgrade to Starter, Plus, or Pro, your receipts and GST invoices will be available here.
+                    </p>
+                    <Button asChild size="sm" variant="outline" className="mt-3 rounded-xl text-xs h-8">
+                      <Link to="/pricing">Explore Subscription Plans</Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-border/70">
+                    <table className="w-full text-xs text-left">
+                      <thead className="bg-muted/40 border-b border-border/70 text-muted-foreground">
+                        <tr>
+                          <th className="p-3 font-semibold">Date</th>
+                          <th className="p-3 font-semibold">Invoice #</th>
+                          <th className="p-3 font-semibold">Plan</th>
+                          <th className="p-3 font-semibold">Billing Period</th>
+                          <th className="p-3 font-semibold">Amount</th>
+                          <th className="p-3 font-semibold">Status</th>
+                          <th className="p-3 font-semibold text-right">Invoice</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/60">
+                        {payments.map((p) => (
+                          <tr key={p.id} className="hover:bg-muted/30 transition-colors">
+                            <td className="p-3">
+                              {new Date(p.createdAt).toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </td>
+                            <td className="p-3 font-mono font-medium">{p.invoiceNumber}</td>
+                            <td className="p-3 font-semibold text-foreground">{p.planName}</td>
+                            <td className="p-3 capitalize">{p.billingCycle}</td>
+                            <td className="p-3 font-bold text-foreground">₹{p.amount}</td>
+                            <td className="p-3">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 uppercase">
+                                {p.status}
+                              </span>
+                            </td>
+                            <td className="p-3 text-right">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  downloadInvoice(p, profile.full_name || undefined, user?.email || undefined)
+                                }
+                                className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary hover:bg-primary/10"
+                              >
+                                <Download className="size-3" />
+                                <span>Download</span>
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </section>
       </div>
     </div>
