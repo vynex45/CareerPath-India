@@ -23,11 +23,11 @@ export function LanguageSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          className="gap-1.5 px-2.5 text-xs"
+          className="h-8 gap-1.5 rounded-lg px-2 text-xs"
           aria-label={`Select language (current: ${current.nativeName})`}
         >
           <Globe className="size-4 shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline max-w-[90px] truncate">
+          <span className="hidden xl:inline max-w-[78px] truncate">
             {current.nativeName}
           </span>
         </Button>

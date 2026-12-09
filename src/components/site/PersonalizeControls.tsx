@@ -233,9 +233,9 @@ export function NavbarPersonalizeControls() {
     "General";
 
   return (
-    <div className="flex items-center gap-1.5">
-      {/* Desktop / Tablet compact selectors */}
-      <div className="hidden md:flex items-center gap-1">
+    <div className="flex items-center gap-1">
+      {/* Desktop (XL+) compact inline selectors */}
+      <div className="hidden xl:flex items-center gap-1">
         <div className="relative flex items-center">
           <MapPin
             className="pointer-events-none absolute left-2 size-3.5 text-[#FF8317]"
@@ -245,7 +245,7 @@ export function NavbarPersonalizeControls() {
             aria-label={t("personalize.stateLabel")}
             value={prefs.state}
             onChange={(e) => setStateSlug(e.target.value)}
-            className="h-8 max-w-[130px] rounded-full border border-border/70 bg-muted/40 pl-7 pr-2 text-[11px] font-medium text-foreground transition hover:border-[#FF8317]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-8 max-w-[114px] truncate rounded-full border border-border/70 bg-muted/40 pl-6.5 pr-2 text-[11px] font-medium text-foreground transition hover:border-[#FF8317]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <option value="all">All India</option>
             <optgroup label="States">
@@ -271,7 +271,7 @@ export function NavbarPersonalizeControls() {
           onChange={(e) =>
             setCategory(e.target.value as ReservationCategory)
           }
-          className="h-8 rounded-full border border-border/70 bg-muted/40 px-2.5 text-[11px] font-medium text-foreground transition hover:border-[#FF8317]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-8 max-w-[88px] rounded-full border border-border/70 bg-muted/40 px-2 text-[11px] font-medium text-foreground transition hover:border-[#FF8317]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {RESERVATION_CATEGORIES.map((cat) => (
             <option key={cat.id} value={cat.id}>
@@ -281,17 +281,17 @@ export function NavbarPersonalizeControls() {
         </select>
       </div>
 
-      {/* Mobile Bottom Sheet Trigger */}
+      {/* Mobile / Tablet / Compact Laptop Bottom Sheet Trigger */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetTrigger asChild>
           <Button
             variant="outline"
             size="sm"
-            className="md:hidden h-8 rounded-full px-2.5 text-[11px] gap-1 border-[#FF8317]/35 bg-[#FF8317]/5 text-foreground"
+            className="xl:hidden h-8 rounded-full px-2 sm:px-2.5 text-[11px] gap-1 border-[#FF8317]/35 bg-[#FF8317]/5 text-foreground"
             aria-label={t("personalize.title")}
           >
-            <SlidersHorizontal className="size-3.5 text-[#FF8317]" />
-            <span className="max-w-[76px] truncate">
+            <SlidersHorizontal className="size-3.5 text-[#FF8317] shrink-0" />
+            <span className="hidden min-[410px]:inline max-w-[78px] truncate">
               {selectedStateObj ? selectedStateObj.name : t("personalize.button")}
             </span>
           </Button>
@@ -342,12 +342,12 @@ export function HeroPersonalizeBar() {
   const uts = INDIA_STATES_AND_UTS.filter((s) => s.kind === "ut");
 
   return (
-    <div className="mx-auto mt-6 max-w-4xl space-y-2.5">
+    <div className="mx-auto mt-3.5 sm:mt-4 max-w-4xl space-y-2">
       {/* First-visit dismissible prompt */}
       {showStatePrompt && (
         <div
           role="status"
-          className="mx-auto flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#FF8317]/30 bg-gradient-to-r from-[#FFFCF7] via-[#FFF4E8] to-[#FFF0F6] dark:from-card dark:via-orange-950/20 dark:to-pink-950/20 px-4 py-2 text-xs shadow-2xs"
+          className="mx-auto flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FF8317]/30 bg-gradient-to-r from-[#FFFCF7] via-[#FFF4E8] to-[#FFF0F6] dark:from-card dark:via-orange-950/20 dark:to-pink-950/20 px-3 py-1.5 text-[11px] shadow-2xs"
         >
           <div className="flex items-center gap-2 text-foreground font-medium">
             <MapPin className="size-3.5 text-[#FF8317] shrink-0" />
@@ -367,14 +367,14 @@ export function HeroPersonalizeBar() {
       )}
 
       {/* Desktop / Tablet Hero Personalization Bar */}
-      <div className="hidden md:flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card/85 p-3 shadow-soft backdrop-blur-md">
+      <div className="hidden md:flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-card/85 p-2 sm:p-2.5 shadow-soft backdrop-blur-md">
         <div className="flex items-center gap-1.5">
-          <MapPin className="size-4 text-[#FF8317]" aria-hidden="true" />
+          <MapPin className="size-3.5 text-[#FF8317]" aria-hidden="true" />
           <select
             aria-label={t("personalize.stateLabel")}
             value={prefs.state}
             onChange={(e) => setStateSlug(e.target.value)}
-            className="h-9 rounded-xl border border-input bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-8 rounded-xl border border-input bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <option value="all">{t("personalize.allStates")}</option>
             <optgroup label="States (28)">
@@ -435,7 +435,7 @@ export function HeroPersonalizeBar() {
             onChange={(e) =>
               setCategory(e.target.value as ReservationCategory)
             }
-            className="h-9 rounded-xl border border-input bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-8 rounded-xl border border-input bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {RESERVATION_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
@@ -450,7 +450,7 @@ export function HeroPersonalizeBar() {
           type="button"
           onClick={() => setPwd(!prefs.pwd)}
           aria-pressed={prefs.pwd}
-          className={`h-9 rounded-xl border px-3 text-xs font-semibold transition ${
+          className={`h-8 rounded-xl border px-2.5 text-xs font-semibold transition ${
             prefs.pwd
               ? "border-[#FF8317] bg-[#FF8317]/15 text-[#FF8317]"
               : "border-border/70 bg-background text-muted-foreground hover:text-foreground"
@@ -467,7 +467,7 @@ export function HeroPersonalizeBar() {
             <Button
               type="button"
               variant="outline"
-              className="w-full max-w-sm rounded-2xl border-[#FF8317]/35 bg-card/90 h-11 justify-between px-4 text-xs shadow-soft"
+              className="w-full max-w-sm rounded-2xl border-[#FF8317]/35 bg-card/90 h-10 justify-between px-3.5 text-xs shadow-soft"
             >
               <span className="flex items-center gap-2 font-semibold text-foreground">
                 <SlidersHorizontal className="size-4 text-[#FF8317]" />

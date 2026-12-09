@@ -134,12 +134,12 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
   };
 
   return (
-    <section id={id} className="relative overflow-hidden py-16 md:py-24">
+    <section id={id} className="relative overflow-hidden py-10 sm:py-12 md:py-16">
       {/* Background ambient decorative glows */}
       <div className="pointer-events-none absolute -left-40 top-1/2 -translate-y-1/2 size-96 rounded-full bg-primary/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-40 top-1/3 size-96 rounded-full bg-amber-500/10 blur-3xl" />
 
-      <div className="container relative mx-auto max-w-7xl px-4">
+      <div className="container relative mx-auto max-w-7xl px-3 sm:px-4">
         {/* Section Header */}
         <div className="mx-auto max-w-3xl text-center">
           <Badge
@@ -150,17 +150,17 @@ export function ContactSection({ id = "contact" }: { id?: string }) {
             Contact & Support Desk
           </Badge>
 
-          <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
+          <h2 className="mt-3 font-display text-[clamp(1.5rem,2.8vw,2.5rem)] font-bold tracking-tight text-foreground">
             We're Here to Help You Find Your Path
           </h2>
 
-          <p className="mt-3 text-base text-muted-foreground md:text-lg">
+          <p className="mt-2.5 text-sm sm:text-base text-muted-foreground">
             Have questions about career choices, spotted outdated information, or need platform assistance? Reach out to our counseling desk below.
           </p>
         </div>
 
         {/* 2-Column Main Contact Arrangement */}
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* Left Column (5 cols): Direct channels, verification, & privacy notice */}
           <div className="lg:col-span-5 space-y-6">
             {/* Direct Communication Channels */}

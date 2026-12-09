@@ -10,6 +10,7 @@ export function ThemeToggle() {
       size="icon"
       onClick={toggle}
       aria-label="Toggle theme"
+      className="size-8 rounded-lg"
     >
       {theme === "dark" ? (
         <Sun className="size-4" />

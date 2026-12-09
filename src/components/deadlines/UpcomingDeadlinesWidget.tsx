@@ -31,17 +31,17 @@ export function UpcomingDeadlinesWidget() {
   if (items.length === 0) return null;
 
   return (
-    <section className="container mx-auto max-w-7xl px-4 py-10">
-      <div className="rounded-3xl border border-[#FF8317]/25 bg-gradient-to-br from-[#FFFCF7] via-card to-[#FFF0F6]/50 dark:from-card dark:via-card dark:to-pink-950/15 p-6 sm:p-8 shadow-soft">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF8317]/25 bg-[#FF8317]/10 px-3 py-1 text-xs font-semibold text-[#FF8317] mb-2">
+    <section className="container mx-auto max-w-7xl px-3 sm:px-4 py-6 sm:py-8">
+      <div className="rounded-2xl sm:rounded-3xl border border-[#FF8317]/25 bg-gradient-to-br from-[#FFFCF7] via-card to-[#FFF0F6]/50 dark:from-card dark:via-card dark:to-pink-950/15 p-4 sm:p-6 lg:p-7 shadow-soft">
+        <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4 mb-5">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF8317]/25 bg-[#FF8317]/10 px-3 py-0.5 text-xs font-semibold text-[#FF8317] mb-2">
               <BellRing className="size-3.5" />
               <span>
                 {selectedStateObj ? `${selectedStateObj.name} + All India` : "All India"}
               </span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <h2 className="font-display text-[clamp(1.25rem,2.3vw,1.75rem)] font-bold tracking-tight text-foreground">
               {t("deadlines.widgetTitle")}
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-muted-foreground">

@@ -49,6 +49,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -112,28 +114,28 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="container mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-2 px-3 sm:px-6">
+    <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-14 sm:h-[60px] w-full max-w-screen-2xl items-center justify-between gap-2 px-3 sm:px-5 lg:px-6">
         {/* Brand Logo */}
-        <Link to="/" className="flex shrink-0 items-center gap-2 group min-w-0">
-          <span className="grid size-8 sm:size-9 place-items-center rounded-xl gradient-hero text-white shadow-glow transition-transform group-hover:scale-105 shrink-0">
-            <GraduationCap className="size-4.5 sm:size-5" />
+        <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2 group min-w-0">
+          <span className="grid size-7.5 sm:size-8.5 place-items-center rounded-xl gradient-hero text-white shadow-glow transition-transform group-hover:scale-105 shrink-0">
+            <GraduationCap className="size-4 sm:size-4.5" />
           </span>
-          <span className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
-            CareerPath <span className="text-primary hidden min-[360px]:inline">India</span>
+          <span className="font-display text-[15px] sm:text-[17px] font-bold tracking-tight text-foreground whitespace-nowrap">
+            CareerPath <span className="text-primary">India</span>
           </span>
         </Link>
 
-        {/* Desktop Navigation (XL screens: Full row) */}
-        <nav className="hidden xl:flex items-center gap-0.5" aria-label="Main navigation">
+        {/* Wide Desktop Navigation (2XL+ screens: Full row) */}
+        <nav className="hidden 2xl:flex items-center gap-0.5 min-w-0" aria-label="Main navigation">
           {allNavLinks.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               activeProps={{
                 className:
-                  "whitespace-nowrap rounded-lg bg-muted px-2.5 py-1.5 text-xs font-semibold text-foreground",
+                  "whitespace-nowrap rounded-lg bg-muted px-2.5 py-1.5 text-[13px] font-semibold text-foreground",
               }}
             >
               {l.label}
@@ -141,16 +143,16 @@ export function Header() {
           ))}
         </nav>
 
-        {/* Laptop Navigation (LG to XL: Primary links + "More" dropdown) */}
-        <nav className="hidden lg:flex xl:hidden items-center gap-0.5" aria-label="Laptop navigation">
+        {/* Laptop & Standard Desktop Navigation (LG to 2XL: Primary links + "More" dropdown) */}
+        <nav className="hidden lg:flex 2xl:hidden items-center gap-0.5 min-w-0" aria-label="Laptop navigation">
           {primaryLinks.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              className="whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="whitespace-nowrap rounded-lg px-2 xl:px-2.5 py-1.5 text-xs xl:text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               activeProps={{
                 className:
-                  "whitespace-nowrap rounded-lg bg-muted px-2 py-1.5 text-xs font-semibold text-foreground",
+                  "whitespace-nowrap rounded-lg bg-muted px-2 xl:px-2.5 py-1.5 text-xs xl:text-[13px] font-semibold text-foreground",
               }}
             >
               {l.label}
@@ -161,7 +163,7 @@ export function Header() {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 xl:px-2.5 py-1.5 text-xs xl:text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 {t("nav.more")} <ChevronDown className="size-3" />
               </button>
@@ -180,7 +182,7 @@ export function Header() {
         </nav>
 
         {/* Right Action Toolbar */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <NavbarPersonalizeControls />
 
           {/* Quick utility controls (hidden on small mobile, visible in drawer) */}
@@ -193,28 +195,70 @@ export function Header() {
           {/* User authenticated vs guest actions */}
           {user ? (
             <div className="hidden md:flex items-center gap-1">
-              {isAdmin && (
-                <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-xs">
-                  <Link to="/admin" aria-label="Admin workspace">
-                    <ShieldCheck className="size-3.5 mr-1" aria-hidden="true" />
-                    <span>Admin</span>
-                  </Link>
-                </Button>
-              )}
-              <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs">
+              <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs font-medium">
                 <Link to="/dashboard">
                   <LayoutDashboard className="size-3.5 mr-1 text-primary" />
-                  {t("nav.dashboard")}
+                  <span>{t("nav.dashboard")}</span>
                 </Link>
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleSignOut}
-                className="h-8 px-2.5 text-xs"
-              >
-                {t("nav.signout")}
-              </Button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1 rounded-full px-2 text-xs"
+                    aria-label="Account menu"
+                  >
+                    <span className="grid size-5 place-items-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">
+                      {(user.email?.[0] ?? "U").toUpperCase()}
+                    </span>
+                    {isAdmin && (
+                      <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />
+                    )}
+                    <ChevronDown className="size-3 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {isAdmin ? "Admin Account" : "Student Account"}
+                    </div>
+                    <div className="truncate text-xs font-medium text-foreground mt-0.5">
+                      {user.email}
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/dashboard" className="flex items-center gap-2 text-xs">
+                      <LayoutDashboard className="size-3.5 text-primary" />
+                      <span>{t("nav.dashboard")}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  {isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link to="/admin" className="flex items-center gap-2 text-xs">
+                        <ShieldCheck className="size-3.5 text-primary" />
+                        <span>Admin Workspace</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem asChild>
+                    <Link to="/alert-preferences" className="flex items-center gap-2 text-xs">
+                      <BellRing className="size-3.5" />
+                      <span>Alert Preferences</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={handleSignOut}
+                    className="flex items-center gap-2 text-xs text-destructive focus:text-destructive cursor-pointer"
+                  >
+                    <LogOut className="size-3.5" />
+                    <span>{t("nav.signout")}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           ) : (
             <Dialog
@@ -225,7 +269,7 @@ export function Header() {
               }}
             >
               <DialogTrigger asChild>
-                <Button size="sm" className="h-8 px-3 text-xs font-medium shadow-glow">
+                <Button size="sm" className="h-8 px-2.5 sm:px-3 text-[11px] sm:text-xs font-medium shadow-glow whitespace-nowrap">
                   {t("nav.signup")}
                 </Button>
               </DialogTrigger>
@@ -264,7 +308,7 @@ export function Header() {
               <Button
                 variant="outline"
                 size="icon"
-                className="lg:hidden size-9 min-w-[36px] min-h-[36px]"
+                className="lg:hidden size-8 min-w-[32px] min-h-[32px] rounded-lg"
                 aria-label="Open mobile navigation"
               >
                 <Menu className="size-4" aria-hidden="true" />

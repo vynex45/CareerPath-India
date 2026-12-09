@@ -322,67 +322,67 @@ function LandingPage() {
       <FreeAccessBanner />
 
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden">
+      <section className="relative mt-2 sm:mt-3 overflow-hidden">
         {/* Soft atmospheric background gradients */}
         <div className="absolute inset-0 -z-10 gradient-warm opacity-65" />
         <div
-          className="pointer-events-none absolute -right-32 -top-40 -z-10 size-[36rem] rounded-full opacity-25 blur-3xl"
+          className="pointer-events-none absolute -right-32 -top-40 -z-10 size-[32rem] rounded-full opacity-25 blur-3xl"
           style={{ background: "var(--gradient-hero)" }}
         />
-        <div className="pointer-events-none absolute -left-32 top-1/2 -z-10 size-[32rem] rounded-full bg-amber-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-32 top-1/2 -z-10 size-[28rem] rounded-full bg-amber-500/10 blur-3xl" />
 
-        <div className="container mx-auto max-w-7xl px-4 pt-12 pb-16 md:pt-20 md:pb-24">
-          <div className="mx-auto max-w-4xl text-center">
+        <div className="container mx-auto max-w-7xl px-3 sm:px-4 pt-5 pb-8 sm:pt-6 sm:pb-10 lg:pt-7 lg:pb-12">
+          <div className="mx-auto max-w-5xl text-center">
             {/* Kicker Badge */}
             <Badge
               variant="outline"
-              className="mb-6 rounded-full border-primary/30 bg-primary/10 px-4 py-1 text-xs font-semibold text-primary shadow-xs"
+              className="mb-3 sm:mb-3.5 rounded-full border-primary/30 bg-primary/10 px-3.5 py-0.5 text-[11px] sm:text-xs font-semibold text-primary shadow-xs"
             >
               <Sparkles className="mr-1.5 size-3.5" />
               {t("hero.kicker")}
             </Badge>
 
             {/* Main Title */}
-            <h1 className="font-display text-3xl min-[400px]:text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.15] sm:leading-[1.08] tracking-tight text-foreground">
+            <h1 className="font-display text-[clamp(1.75rem,3.5vw,3.1rem)] font-bold leading-[1.12] tracking-tight text-foreground text-balance">
               {t("hero.titleLine1")}
-              <span className="block text-gradient mt-1 sm:mt-1.5">
+              <span className="block text-gradient mt-0.5 sm:mt-1">
                 {t("hero.titleLine2")}
               </span>
             </h1>
 
             {/* Subtitle */}
-            <p className="mx-auto mt-4 sm:mt-5 max-w-2xl text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed px-1">
+            <p className="mx-auto mt-2.5 sm:mt-3 max-w-2xl text-[clamp(0.875rem,1.2vw,1.0625rem)] text-muted-foreground leading-relaxed px-1">
               {t("hero.subtitle")}
             </p>
 
             {/* Native-Script Language Chips */}
-            <div className="mt-5 flex flex-col items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="mt-3.5 sm:mt-4 flex flex-col lg:flex-row items-center justify-center gap-1.5 lg:gap-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">
                 {t("hero.readInLanguage")}
               </span>
-              <LanguageChips className="justify-center" />
+              <LanguageChips compact className="justify-center" />
             </div>
 
             {/* State & Category Personalization Bar */}
             <HeroPersonalizeBar />
 
             {/* Hero Quick Actions (Stacks on mobile, horizontal on tablet/desktop) */}
-            <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 max-w-md sm:max-w-none mx-auto">
-              <Button asChild size="lg" className="w-full sm:w-auto h-11 sm:h-10 gap-2 shadow-glow font-medium text-xs sm:text-sm">
+            <div className="mt-4 sm:mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-2.5 max-w-sm sm:max-w-none mx-auto">
+              <Button asChild size="lg" className="w-full sm:w-auto h-10 gap-2 shadow-glow font-medium text-xs sm:text-sm">
                 <Link to="/assessment">
                   <Brain className="size-4" />
                   {t("cta.start")}
                 </Link>
               </Button>
 
-              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto h-11 sm:h-10 gap-2 text-xs sm:text-sm bg-background/80 hover:bg-background">
+              <Button asChild variant="outline" size="lg" className="w-full sm:w-auto h-10 gap-2 text-xs sm:text-sm bg-background/80 hover:bg-background">
                 <Link to="/careers">
                   <Compass className="size-4 text-primary" />
                   {t("cta.explore")}
                 </Link>
               </Button>
 
-              <Button asChild variant="ghost" size="lg" className="w-full sm:w-auto h-11 sm:h-10 gap-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground">
+              <Button asChild variant="ghost" size="lg" className="w-full sm:w-auto h-10 gap-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground">
                 <Link to="/colleges">
                   <GraduationCap className="size-4" />
                   {t("cta.topColleges")}
@@ -391,17 +391,17 @@ function LandingPage() {
             </div>
 
             {/* Smart Search Bar */}
-            <div className="mx-auto mt-7 sm:mt-8 max-w-2xl">
+            <div className="mx-auto mt-4 sm:mt-5 max-w-2xl">
               <form onSubmit={handleSearchSubmit} className="relative">
-                <div className="flex items-center gap-1.5 sm:gap-2 rounded-2xl border border-border/80 bg-background/90 p-1.5 sm:p-2 shadow-lg backdrop-blur-md transition-all focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20">
-                  <Search className="ml-2 sm:ml-2.5 size-4 sm:size-5 text-muted-foreground shrink-0" />
+                <div className="flex items-center gap-1.5 sm:gap-2 rounded-2xl border border-border/80 bg-background/90 p-1 sm:p-1.5 shadow-lg backdrop-blur-md transition-all focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20">
+                  <Search className="ml-2 sm:ml-2.5 size-4 sm:size-4.5 text-muted-foreground shrink-0" />
                   <Input
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                     placeholder={t("cta.search")}
-                    className="min-w-0 flex-1 border-0 bg-transparent text-xs sm:text-sm md:text-base shadow-none focus-visible:ring-0 placeholder:text-muted-foreground/70 px-1 sm:px-2"
+                    className="min-w-0 flex-1 h-9 border-0 bg-transparent text-xs sm:text-sm shadow-none focus-visible:ring-0 placeholder:text-muted-foreground/70 px-1 sm:px-2"
                   />
-                  <Button type="submit" className="shrink-0 font-medium px-3.5 sm:px-5 h-9 sm:h-10 text-xs sm:text-sm">
+                  <Button type="submit" className="shrink-0 font-medium px-3.5 sm:px-5 h-8.5 sm:h-9 text-xs sm:text-sm rounded-xl">
                     {t("cta.searchBtn")}
                   </Button>
                 </div>
@@ -438,14 +438,14 @@ function LandingPage() {
               </form>
 
               {/* Popular Search Tags */}
-              <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
+              <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground/80">Trending:</span>
                 {POPULAR_SEARCHES.map((item) => (
                   <Link
                     key={item.slug}
                     to="/careers/$slug"
                     params={{ slug: item.slug }}
-                    className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/60 px-2.5 py-0.5 text-xs transition hover:border-primary/50 hover:bg-background hover:text-primary"
+                    className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/60 px-2.5 py-0.5 text-[11px] sm:text-xs transition hover:border-primary/50 hover:bg-background hover:text-primary"
                   >
                     <span>{item.emoji}</span>
                     <span>{item.name}</span>
@@ -458,7 +458,7 @@ function LandingPage() {
             <FloatingCards />
 
             {/* Clean Statistics Banner */}
-            <div className="mt-12 sm:mt-14 pt-6 sm:pt-8 border-t border-border/50">
+            <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-border/50">
               <div className="grid grid-cols-2 min-[480px]:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
                 {[
                   { n: stats.careers, label: "Careers", icon: <Briefcase className="size-3.5 text-primary" /> },
@@ -470,17 +470,17 @@ function LandingPage() {
                 ].map((s, i) => (
                   <div
                     key={i}
-                    className="flex flex-col items-center justify-center rounded-2xl border border-border/60 bg-card/60 p-3 sm:p-3.5 text-center shadow-xs backdrop-blur-xs transition hover:border-border hover:bg-card"
+                    className="flex flex-col items-center justify-center rounded-2xl border border-border/60 bg-card/60 p-2.5 sm:p-3 text-center shadow-xs backdrop-blur-xs transition hover:border-border hover:bg-card"
                   >
-                    <div className="flex items-center gap-1 text-muted-foreground mb-1">
+                    <div className="flex items-center gap-1 text-muted-foreground mb-0.5">
                       {s.icon}
                       <span className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider">
                         {s.label}
                       </span>
                     </div>
-                    <div className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+                    <div className="font-display text-lg sm:text-2xl font-bold tracking-tight text-foreground">
                       <Counter target={s.n} />
-                      <span className="text-primary text-base font-normal">+</span>
+                      <span className="text-primary text-sm sm:text-base font-normal">+</span>
                     </div>
                   </div>
                 ))}
@@ -491,34 +491,34 @@ function LandingPage() {
       </section>
 
       {/* AI ASSESSMENT HIGHLIGHT BANNER */}
-      <section className="container mx-auto max-w-7xl px-4 py-6">
-        <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-r from-primary/15 via-background to-amber-500/10 p-6 md:p-10 shadow-sm">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/25 px-3 py-1 text-xs font-semibold text-primary mb-3">
+      <section className="container mx-auto max-w-7xl px-3 sm:px-4 py-4 sm:py-6">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-primary/30 bg-gradient-to-r from-primary/15 via-background to-amber-500/10 p-5 sm:p-6 md:p-8 shadow-sm">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-6">
+            <div className="max-w-2xl min-w-0">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/25 px-3 py-1 text-xs font-semibold text-primary mb-2.5">
                 <Brain className="size-3.5" />
                 Stream & Career Predictor
               </div>
-              <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+              <h2 className="font-display text-[clamp(1.25rem,2.4vw,1.875rem)] font-bold tracking-tight text-foreground leading-snug">
                 Confused about which stream or career is right for you?
               </h2>
-              <p className="mt-2 text-sm md:text-base text-muted-foreground leading-relaxed">
+              <p className="mt-1.5 text-xs sm:text-sm md:text-base text-muted-foreground leading-relaxed">
                 Take our 5-minute interactive AI assessment. Tell us your favorite subjects, interests, and strengths to receive your top 3 personalized roadmaps.
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <CheckCircle2 className="size-3.5 text-emerald-600" /> 100% Free for Students
+                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" /> 100% Free for Students
                 </span>
                 <span className="flex items-center gap-1">
-                  <CheckCircle2 className="size-3.5 text-emerald-600" /> Instant Results & Roadmaps
+                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" /> Instant Results & Roadmaps
                 </span>
                 <span className="flex items-center gap-1">
-                  <CheckCircle2 className="size-3.5 text-emerald-600" /> Class 10th, 12th & College
+                  <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" /> Class 10th, 12th & College
                 </span>
               </div>
             </div>
 
-            <Button asChild size="lg" className="shrink-0 gap-2 font-medium shadow-glow">
+            <Button asChild size="lg" className="w-full md:w-auto shrink-0 gap-2 font-medium shadow-glow">
               <Link to="/assessment">
                 Start Free AI Assessment <ArrowRight className="size-4" />
               </Link>
@@ -539,7 +539,7 @@ function LandingPage() {
         subtitle={t("section.categories.sub")}
         icon={<BookOpen className="size-5" />}
       >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {careerCategories.map((cat) => {
             const meta = CATEGORY_META[cat.id] || {
               gradient: "from-primary/10 via-primary/5 to-transparent border-primary/30",
@@ -552,30 +552,30 @@ function LandingPage() {
                 key={cat.id}
                 to="/careers"
                 search={{ category: cat.id }}
-                className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br ${meta.gradient} bg-card/80 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md`}
+                className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br ${meta.gradient} bg-card/80 p-3.5 sm:p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md`}
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-12 place-items-center rounded-2xl bg-background/90 text-2xl shadow-xs border border-border/60 group-hover:scale-105 transition-transform">
+                <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="grid size-10 sm:size-12 place-items-center rounded-xl sm:rounded-2xl bg-background/90 text-xl sm:text-2xl shadow-xs border border-border/60 group-hover:scale-105 transition-transform shrink-0">
                       {cat.emoji}
                     </span>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${meta.accent}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider shrink-0 ${meta.accent}`}>
                       Stream
                     </span>
                   </div>
 
-                  <h3 className="mt-3.5 font-display text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                  <h3 className="mt-3 font-display text-sm sm:text-base font-bold text-foreground group-hover:text-primary transition-colors">
                     {localized(cat.label, lang)}
                   </h3>
 
-                  <p className="mt-1 text-xs text-muted-foreground line-clamp-1">
+                  <p className="mt-1 text-[11px] sm:text-xs text-muted-foreground line-clamp-1">
                     {meta.subtext}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-border/40 inline-flex items-center justify-between text-xs font-semibold text-primary">
+                <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-border/40 inline-flex items-center justify-between text-[11px] sm:text-xs font-semibold text-primary">
                   <span>Explore Roadmaps</span>
-                  <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform shrink-0" />
                 </div>
               </Link>
             );
@@ -1028,7 +1028,7 @@ function LandingPage() {
               </div>
 
               {/* Plan 3: Plus */}
-              <div className="rounded-3xl border-2 border-[#FF8317] bg-[#FFFCF7] dark:bg-card p-5 flex flex-col justify-between shadow-glow relative scale-[1.02] transition-all">
+              <div className="rounded-3xl border-2 border-[#FF8317] bg-[#FFFCF7] dark:bg-card p-5 flex flex-col justify-between shadow-glow relative lg:scale-[1.02] transition-all">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#FF8317] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider shadow-sm">
                     <Crown className="size-3" />
@@ -1222,17 +1222,17 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="container mx-auto max-w-7xl px-4 py-14">
-      <div className="mb-8 flex flex-col gap-2">
+    <section className="container mx-auto max-w-7xl px-3 sm:px-4 py-8 sm:py-10 lg:py-12">
+      <div className="mb-5 sm:mb-7 flex flex-col gap-1.5">
         <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider">
           {icon}
           <span>{title}</span>
         </div>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl lg:text-4xl">
+        <h2 className="font-display text-[clamp(1.375rem,2.4vw,2.125rem)] font-bold tracking-tight text-foreground">
           {title}
         </h2>
         {subtitle && (
-          <p className="max-w-2xl text-xs md:text-sm text-muted-foreground">{subtitle}</p>
+          <p className="max-w-2xl text-xs sm:text-sm text-muted-foreground">{subtitle}</p>
         )}
       </div>
       {children}
@@ -1310,16 +1310,16 @@ function FloatingCards() {
   ] as const;
 
   return (
-    <div className="mt-6 sm:mt-8 grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+    <div className="mt-5 sm:mt-7 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
       {items.map((it, i) => (
         <Link
           key={it.title}
           to={it.to}
           style={{ animationDelay: `${i * 90}ms` }}
-          className={`group relative flex min-h-[144px] flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br ${it.tint} bg-card/75 p-3.5 sm:p-4 text-left shadow-xs backdrop-blur-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60`}
+          className={`group relative flex min-w-0 min-h-[116px] sm:min-h-[126px] flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br ${it.tint} bg-card/75 p-3 sm:p-3.5 text-left shadow-xs backdrop-blur-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60`}
         >
           <div>
-            <div className="mb-2.5 inline-grid size-9 place-items-center rounded-xl border border-border/60 bg-background/90 text-primary shadow-xs transition-transform duration-300 group-hover:scale-105">
+            <div className="mb-2 inline-grid size-8 sm:size-9 place-items-center rounded-xl border border-border/60 bg-background/90 text-primary shadow-xs transition-transform duration-300 group-hover:scale-105">
               {it.icon}
             </div>
             <div className="font-semibold text-xs sm:text-sm leading-snug text-foreground group-hover:text-primary transition-colors">
@@ -1331,11 +1331,11 @@ function FloatingCards() {
           </div>
           <span
             aria-hidden="true"
-            className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3 grid size-6 place-items-center rounded-full border border-border/40 bg-background/60 text-muted-foreground/70 transition-all duration-300 group-hover:border-primary/20 group-hover:bg-background group-hover:text-primary"
+            className="absolute right-2.5 top-2.5 grid size-6 place-items-center rounded-full border border-border/40 bg-background/60 text-muted-foreground/70 transition-all duration-300 group-hover:border-primary/20 group-hover:bg-background group-hover:text-primary"
           >
             <ArrowUpRight className="size-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </span>
-          <div className="mt-3 inline-flex items-center gap-1.5 pt-1">
+          <div className="mt-2 inline-flex items-center gap-1.5 pt-0.5">
             <span className="inline-flex items-center gap-1 rounded-full border border-red-200/80 bg-red-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-red-600 shadow-2xs dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-400">
               <span className="relative flex size-1.5" aria-hidden="true">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-60" />

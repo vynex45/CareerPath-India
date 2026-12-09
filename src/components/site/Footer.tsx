@@ -18,10 +18,10 @@ export function Footer() {
   const { data: campaign } = useFreeAccessCampaign();
   const isFreeCampaignActive = campaign?.isFreeAccessActive === true;
   return (
-    <footer className="mt-20 border-t border-[#EEE8DF] dark:border-border/60 bg-[#FFFCF7] dark:bg-background">
+    <footer className="mt-10 sm:mt-14 border-t border-[#EEE8DF] dark:border-border/60 bg-[#FFFCF7] dark:bg-background">
       {/* Main Footer Directory */}
-      <div className="mx-auto w-full max-w-[1500px] px-6 sm:px-8 lg:px-12 py-14 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 min-[1200px]:grid-cols-4 gap-10 md:gap-12 min-[1200px]:gap-10 xl:gap-14 items-start">
+      <div className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10 py-10 md:py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 min-[1200px]:grid-cols-4 gap-8 md:gap-10 items-start">
           {/* Column 1: Brand Section */}
           <div className="flex flex-col items-start space-y-4">
             <Link to="/" className="inline-flex items-center gap-3 group">
@@ -216,7 +216,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar: Copyright & Rights */}
-        <div className="mt-14 pt-8 border-t border-[#EEE8DF] dark:border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#70738A] dark:text-muted-foreground">
+        <div className="mt-8 sm:mt-10 pt-6 border-t border-[#EEE8DF] dark:border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#70738A] dark:text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <span>© {new Date().getFullYear()} CareerPath India.</span>
             <span>All rights reserved.</span>
